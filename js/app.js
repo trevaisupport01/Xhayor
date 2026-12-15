@@ -42,7 +42,7 @@
           <input id="xp-email" type="email" required placeholder="Your email address"><button class="label" type="submit">Subscribe</button></form>
       </div>
       <div class="links">
-        <div><span class="label k" style="margin-bottom:6px">Shop</span>${ORDER.map((k) => `<a class="g" href="product.html?p=${k}">${PRODUCTS[k].name}</a>`).join('')}<a class="g" href="shop.html">Shop all</a></div>
+        <div><span class="label k" style="margin-bottom:6px">Shop</span>${ORDER.map((k) => `<a class="g" href="${PURL(k)}">${PRODUCTS[k].name}</a>`).join('')}<a class="g" href="shop.html">Shop all</a></div>
         <div><span class="label k" style="margin-bottom:6px">Explore</span><a class="g" href="lookbook.html">Lookbook</a><a class="g" href="about.html">Our story</a><a class="g" href="size-guide.html">Size guide</a></div>
         <div><span class="label k" style="margin-bottom:6px">Client care</span><a class="g" href="contact.html">Contact &amp; ordering</a><a class="g" href="https://wa.me/${WHATSAPP}" target="_blank" rel="noopener">WhatsApp</a><a class="g" href="tel:+2349076667371">+234 907 666 7371</a><a class="g" href="https://www.instagram.com/xhayorpiece/" target="_blank" rel="noopener">Instagram</a></div>
       </div>
@@ -126,6 +126,16 @@
     window.addEventListener('scroll', onS, { passive: true }); onS();
   }
   $$('video[autoplay]').forEach((v) => { v.muted = true; const p = v.play && v.play(); if (p && p.catch) p.catch(() => {}); });
+  // Videos below the fold (<video data-src>) only download when they come near the screen.
+  // On data-saver or 2G connections they stay as their still poster image.
+  const conn = navigator.connection || {};
+  const saveData = !!conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '');
+  const playV = (v) => { v.muted = true; const p = v.play && v.play(); if (p && p.catch) p.catch(() => {}); };
+  const vio = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; const v = e.target; vio.unobserve(v); v.src = v.dataset.src; v.removeAttribute('data-src'); playV(v); }), { rootMargin: '300px 0px' }) : null;
+  function lazyVideos() { if (saveData) return; $$('video[data-src]').forEach((v) => { if (v.dataset.lv) return; v.dataset.lv = 1; vio ? vio.observe(v) : (v.src = v.dataset.src, playV(v)); }); }
+  lazyVideos();
+  // Floating WhatsApp button on every page
+  document.body.insertAdjacentHTML('beforeend', `<a class="wa-fab" href="https://wa.me/${WHATSAPP}" target="_blank" rel="noopener" aria-label="Chat with Xhayor Piece on WhatsApp"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.4.7 4.7 1.9 6.7L3 29l6.9-2.2c1.9 1 4 1.6 6.1 1.6 7 0 12.7-5.7 12.7-12.7S23 3 16 3zm0 23.2c-2 0-3.9-.5-5.5-1.5l-.4-.2-4.1 1.3 1.3-4-.3-.4c-1.1-1.7-1.7-3.7-1.7-5.7C5.3 9.8 10.1 5 16 5s10.7 4.8 10.7 10.6S21.9 26.2 16 26.2zm5.9-8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.8 5 .8.4 1.4.6 1.9.7.8.3 1.6.2 2.2.1.7-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.7-.4z"/></svg></a>`);
   // soft page transition between pages of the site
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank') return;
@@ -136,13 +146,13 @@
   window.addEventListener('pageshow', (e) => { if (e.persisted) document.body.classList.remove('xp-leaving'); });
 
   window.XP = {
-    observe, toast, open, guideTable,
+    observe, toast, open, guideTable, lazyVideos,
     addToBag(p, c, size) { const b = readBag(); b.push({ p, c, size }); writeBag(b); renderBag(); toast('Added to your bag'); setTimeout(() => open('bag'), 350); },
     card(pid, cid, opts) {
       const p = PRODUCTS[pid], col = p.colours.find((x) => x.id === cid) || p.colours[0];
       const card = CARDS.find((c) => c[0] === pid && c[1] === col.id);
       const a = card ? card[3] : col.imgs[0][0], b = card ? card[4] : (col.imgs[1] || col.imgs[0])[0];
-      return `<a class="card${opts && opts.reveal === false ? '' : ' r'}" href="product.html?p=${pid}&c=${col.id}"${opts && opts.delay ? ` style="transition-delay:${opts.delay}s"` : ''}>
+      return `<a class="card${opts && opts.reveal === false ? '' : ' r'}" href="${PURL(pid, col.id)}"${opts && opts.delay ? ` style="transition-delay:${opts.delay}s"` : ''}>
         <div class="ph swap zoom"><img src="${B(a)}" alt="${p.name} in ${col.label.toLowerCase()}" loading="lazy"><img class="b" src="${B(b)}" alt="" loading="lazy"></div>
         <span class="nm">${p.name}</span><span class="meta"><span>${col.label}</span><b>${p.price}</b></span></a>`;
     }

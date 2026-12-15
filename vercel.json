@@ -1,0 +1,19 @@
+{
+  "headers": [
+    { "source": "/a/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000, stale-while-revalidate=86400" }] },
+    { "source": "/(css|js)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }] }
+  ],
+  "redirects": [
+    { "source": "/products/zuri-dress/:id*", "destination": "/zuri-dress.html", "permanent": true },
+    { "source": "/products/sia-set/:id*", "destination": "/sia-set.html", "permanent": true },
+    { "source": "/products/solan-set/:id*", "destination": "/solan-set.html", "permanent": true },
+    { "source": "/products/nomi-set/:id*", "destination": "/nomi-set.html", "permanent": true },
+    { "source": "/products/:rest*", "destination": "/shop.html", "permanent": true },
+    { "source": "/collections/:rest*", "destination": "/shop.html", "permanent": true },
+    { "source": "/collections", "destination": "/shop.html", "permanent": true },
+    { "source": "/shop", "destination": "/shop.html", "permanent": true },
+    { "source": "/about", "destination": "/about.html", "permanent": true },
+    { "source": "/auth", "destination": "/contact.html", "permanent": false },
+    { "source": "/cart", "destination": "/shop.html", "permanent": false }
+  ]
+}

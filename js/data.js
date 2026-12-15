@@ -90,6 +90,9 @@ const STEPS = [
 
 PRODUCTS.nomi.motion = 'a/nomi-motion.mp4';
 const ORDER = ['zuri', 'sia', 'solan', 'nomi'];
+// Each piece has its own page (built by tools/build.js), e.g. zuri-dress.html
+const SLUG = { zuri: 'zuri-dress', sia: 'sia-set', solan: 'solan-set', nomi: 'nomi-set' };
+const PURL = (p, c) => SLUG[p] + '.html' + (c ? '?c=' + c : '');
 const LOGO = { white: 'a/28644d0a35bb700b44934f317d886979.png', ink: 'a/0250b71352e9ce602aa19813cee1fb94.png', mono: 'a/43330b9f32b5fc83d3feb842ec685f4d.png' };
 const HERO_VIDEO = { src: 'a/ccbf81ddcf85f3f2ec33e497d6c25074.mp4', poster: 'a/be1248035a5889f9a1ebb203a18e7fbd.jpg' };
 const naira = (n) => '\u20A6' + n.toLocaleString('en-NG');

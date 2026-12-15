@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, follow">
 <title>Xhayor Piece</title>
 <meta name="description" content="Statement sets from Abuja. UK sizes 6 to 18. Order on WhatsApp.">
 <meta property="og:title" content="Xhayor Piece">
@@ -76,7 +77,9 @@
 <script src="js/app.js"></script>
 <script>
 const q = new URLSearchParams(location.search);
-const pid = ORDER.includes(q.get('p')) ? q.get('p') : 'zuri';
+// Built pages (zuri-dress.html etc.) carry data-p; old product.html?p= links forward to them.
+if (!document.body.dataset.p) location.replace(PURL(ORDER.includes(q.get('p')) ? q.get('p') : 'zuri', q.get('c')));
+const pid = ORDER.includes(document.body.dataset.p) ? document.body.dataset.p : (ORDER.includes(q.get('p')) ? q.get('p') : 'zuri');
 const P = PRODUCTS[pid];
 let cid = (P.colours.find(c => c.id === q.get('c')) || P.colours[0]).id, img = 0, size = null;
 const $ = id => document.getElementById(id);
@@ -97,10 +100,10 @@ function draw() {
   $('dlabel').textContent = P.name + ' · ' + c.label;
   [['dA', c.dA, P.capA], ['dB', c.dB, P.capB]].forEach(([k, d, cap]) => { if (k === 'dB' && P.motion) return; const el = $(k); el.style.aspectRatio = d[1]; el.querySelector('img').src = B(d[0]); el.querySelector('img').alt = cap; });
   $('capA').textContent = P.capA; $('capB').textContent = P.capB;
-  if (P.motion && !$('dB').querySelector('video')) { const el = $('dB'); el.style.aspectRatio = '9 / 16'; el.innerHTML = `<video src="${P.motion}" poster="${P.motion.replace('.mp4', '.jpg')}" autoplay muted loop playsinline aria-label="${P.name} in motion" style="width:100%;height:100%;object-fit:cover"></video>`; $('capB').textContent = 'In motion'; const v = el.querySelector('video'); v.muted = true; const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
+  if (P.motion && !$('dB').querySelector('video')) { const el = $('dB'); el.style.aspectRatio = '9 / 16'; el.innerHTML = `<video data-src="${P.motion}" poster="${P.motion.replace('.mp4', '.jpg')}" muted loop playsinline preload="none" aria-label="${P.name} in motion" style="width:100%;height:100%;object-fit:cover"></video>`; $('capB').textContent = 'In motion'; XP.lazyVideos(); }
   $('ask').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hello Xhayor Piece, I have a question about the ' + P.name + ' in ' + c.label + '.');
 }
-$('swatches').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { cid = b.dataset.c; img = 0; history.replaceState(null, '', `product.html?p=${pid}&c=${cid}`); draw(); } });
+$('swatches').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { cid = b.dataset.c; img = 0; history.replaceState(null, '', PURL(pid, cid)); draw(); } });
 $('thumbs').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) { img = +b.dataset.i; $('main').classList.remove('zoomed'); draw(); } });
 const canHover = matchMedia('(hover:hover)').matches;
 if (!canHover) $('main').style.cursor = 'default';
@@ -112,8 +115,8 @@ $('add').addEventListener('click', () => { if (!size) { $('need').style.display 
 const others = CARDS.filter(c => c[0] !== pid).filter((c, i, a) => a.findIndex(x => x[0] === c[0]) === i).concat(CARDS.filter(c => c[0] === pid && c[1] !== cid)).slice(0, 4);
 $('more').innerHTML = others.map((c, i) => XP.card(c[0], c[1], { delay: i * .08 })).join('');
 const i = ORDER.indexOf(pid), pv = ORDER[(i + 3) % 4], nx = ORDER[(i + 1) % 4];
-$('prev').href = 'product.html?p=' + pv; $('prev').textContent = '← ' + PRODUCTS[pv].name;
-$('next').href = 'product.html?p=' + nx; $('next').textContent = PRODUCTS[nx].name + ' →';
+$('prev').href = PURL(pv); $('prev').textContent = '← ' + PRODUCTS[pv].name;
+$('next').href = PURL(nx); $('next').textContent = PRODUCTS[nx].name + ' →';
 draw(); XP.observe();
 </script>
 </body>
