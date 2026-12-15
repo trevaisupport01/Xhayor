@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, follow">
 <title>Sia Set — Xhayor Piece</title>
 <meta name="description" content="A two-piece in fringed, textured weave. A braided rope halter crosses at the throat, the top falls into an asymmetric handkerchief hem that trails to one side, and wide-leg trousers in the same colour finish the set.">
 <!-- seo:start (written by tools/build.js) -->
@@ -56,7 +57,7 @@
       <div style="display:flex;flex-direction:column;gap:14px">
         <div style="display:flex;justify-content:space-between;align-items:center"><span class="label">Size (UK) — <span id="sname">Choose one</span></span><button type="button" class="label u" data-open="guide" style="min-height:44px">Size guide</button></div>
         <div id="sizes" role="group" aria-label="Size" style="display:flex;flex-wrap:wrap;gap:8px"></div>
-        <p id="need" role="alert" style="margin:0;font-size:14px;color:var(--accent);display:none">Please choose a size first.</p>
+        <p id="need" role="alert" style="margin:0;font-size:14px;color:var(--accent);visibility:hidden">Please choose a size first.</p>
       </div>
       <button type="button" class="btn btn-block" id="add">Add to bag</button>
       <a class="label u" id="ask" target="_blank" rel="noopener" style="align-self:flex-start">Ask about this piece on WhatsApp</a>
@@ -121,8 +122,8 @@ if (!canHover) $('main').style.cursor = 'default';
 $('main').addEventListener('click', () => { if (canHover) $('main').classList.toggle('zoomed'); });
 $('main').addEventListener('mousemove', e => { const r = $('main').getBoundingClientRect(); $('main-img').style.transformOrigin = ((e.clientX - r.left) / r.width * 100) + '% ' + ((e.clientY - r.top) / r.height * 100) + '%'; });
 $('main').addEventListener('mouseleave', () => $('main').classList.remove('zoomed'));
-$('sizes').addEventListener('click', e => { const b = e.target.closest('[data-z]'); if (!b) return; size = +b.dataset.z; document.querySelectorAll('.sz').forEach(x => x.setAttribute('aria-pressed', x === b)); $('sname').textContent = 'UK ' + size; $('need').style.display = 'none'; });
-$('add').addEventListener('click', () => { if (!size) { $('need').style.display = 'block'; return; } XP.addToBag(pid, cid, size); $('add').textContent = 'Added to bag'; setTimeout(() => ($('add').textContent = 'Add to bag'), 1600); });
+$('sizes').addEventListener('click', e => { const b = e.target.closest('[data-z]'); if (!b) return; size = +b.dataset.z; document.querySelectorAll('.sz').forEach(x => x.setAttribute('aria-pressed', x === b)); $('sname').textContent = 'UK ' + size; $('need').style.visibility = 'hidden'; });
+$('add').addEventListener('click', () => { if (!size) { $('need').style.visibility = 'visible'; return; } XP.addToBag(pid, cid, size); $('add').textContent = 'Added to bag'; setTimeout(() => ($('add').textContent = 'Add to bag'), 1600); });
 const others = CARDS.filter(c => c[0] !== pid).filter((c, i, a) => a.findIndex(x => x[0] === c[0]) === i).concat(CARDS.filter(c => c[0] === pid && c[1] !== cid)).slice(0, 4);
 $('more').innerHTML = others.map((c, i) => XP.card(c[0], c[1], { delay: i * .08 })).join('');
 const i = ORDER.indexOf(pid), pv = ORDER[(i + 3) % 4], nx = ORDER[(i + 1) % 4];
