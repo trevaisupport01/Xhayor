@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop all — Xhayor Piece</title>
+<meta name="description" content="Shop every Xhayor Piece set and colour: Zuri, Sia, Solan and Nomi. UK sizes 6 to 18.">
+<meta property="og:title" content="Shop all — Xhayor Piece">
+<meta property="og:description" content="Shop every Xhayor Piece set and colour: Zuri, Sia, Solan and Nomi. UK sizes 6 to 18.">
+<meta property="og:image" content="a/be1248035a5889f9a1ebb203a18e7fbd.jpg">
+<meta name="theme-color" content="#141210">
+<link rel="icon" type="image/png" href="a/43330b9f32b5fc83d3feb842ec685f4d.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body data-page="shop">
+
+<main>
+<section class="phead"><div class="wrap center" style="gap:18px">
+  <div class="crumbs r"><a href="index.html" class="g">Home</a><span>/</span><span>Shop</span></div>
+  <h1 class="h-xl r">Shop <em>all</em></h1>
+  <p class="r muted" style="margin:0;max-width:460px">Four statement pieces in every colour we make them in. Choose a piece to see it up close.</p>
+</div></section>
+<section style="padding-bottom:clamp(96px,11vw,160px)"><div class="wrap">
+  <div class="r" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 0;margin-bottom:48px">
+    <div class="chips" id="f-piece" role="group" aria-label="Filter by piece" style="justify-content:flex-start"></div>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;min-width:0"><span class="label muted" id="count"></span>
+      <label class="label" for="sort" style="display:flex;align-items:center;gap:10px">Sort
+        <select id="sort" style="max-width:190px;font:inherit;letter-spacing:inherit;text-transform:inherit;border:0;border-bottom:1px solid var(--ink);background:transparent;min-height:44px;padding:0 4px">
+          <option value="feat">Featured</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option></select></label></div>
+  </div>
+  <div class="grid" id="grid"></div>
+</div></section>
+<section class="trust"><div class="wrap"><div class="row">
+<div class="r"><span class="t">Order on <em>WhatsApp</em></span><span class="muted" style="font-size:13px">We typically reply within 10 minutes</span></div>
+<div class="r" style="transition-delay:.12s"><span class="t">UK sizes <em>6 to 18</em></span><span class="muted" style="font-size:13px">A full size guide on every piece</span></div>
+<div class="r" style="transition-delay:.24s"><span class="t">Based in <em>Abuja</em></span><span class="muted" style="font-size:13px">FCT, Nigeria</span></div>
+</div></div></section>
+</main>
+<div id="site-footer"></div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+const fp = document.getElementById('f-piece'), grid = document.getElementById('grid'), sort = document.getElementById('sort'), count = document.getElementById('count');
+const q = new URLSearchParams(location.search); let piece = ORDER.includes(q.get('p')) ? q.get('p') : 'all';
+function draw() {
+  fp.innerHTML = [['all', 'All']].concat(ORDER.map(k => [k, PRODUCTS[k].name])).map(([k, l]) => `<button class="chip" type="button" data-k="${k}" aria-pressed="${piece === k}">${l}</button>`).join('');
+  let list = CARDS.filter(c => piece === 'all' || c[0] === piece);
+  if (sort.value !== 'feat') list = list.slice().sort((a, b) => (PRODUCTS[a[0]].amount - PRODUCTS[b[0]].amount) * (sort.value === 'low' ? 1 : -1));
+  grid.innerHTML = list.map((c, i) => XP.card(c[0], c[1], { delay: (i % 4) * .08 })).join('');
+  count.textContent = list.length + (list.length === 1 ? ' piece' : ' pieces');
+  XP.observe();
+}
+fp.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { piece = b.dataset.k; history.replaceState(null, '', piece === 'all' ? 'shop.html' : 'shop.html?p=' + piece); draw(); } });
+sort.addEventListener('change', draw); draw();
+</script>
+</body>
+</html>

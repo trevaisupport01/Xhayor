@@ -1,0 +1,152 @@
+/* Xhayor Piece — shared site chrome: header, footer, bag, size guide, motion. */
+(function () {
+  const page = document.body.dataset.page || '';
+  const isHome = page === 'home';
+  const NAV_L = [['shop.html', 'Shop', 'shop'], ['lookbook.html', 'Lookbook', 'lookbook'], ['about.html', 'Our story', 'about']];
+  const NAV_R = [['size-guide.html', 'Size guide', 'size'], ['contact.html', 'Contact', 'contact']];
+  const navLink = ([href, label, key], light) => `<a href="${href}" class="g${key === page ? ' is-active' : ''}"${light ? ' style="color:#fff"' : ''}>${label}</a>`;
+
+  /* ---------- bag storage ---------- */
+  let memBag = [];
+  const readBag = () => { try { const v = JSON.parse(localStorage.getItem('xp-bag') || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return memBag; } };
+  const writeBag = (b) => { memBag = b; try { localStorage.setItem('xp-bag', JSON.stringify(b)); } catch (e) {} };
+  const itemInfo = (it) => {
+    const p = PRODUCTS[it.p]; if (!p) return null;
+    const c = p.colours.find((x) => x.id === it.c) || p.colours[0];
+    return { name: p.name, colour: c.label, size: it.size, amount: p.amount, img: B(c.imgs[0][0]) };
+  };
+
+  /* ---------- chrome markup ---------- */
+  const announce = `<div class="announce" role="region" aria-label="Announcements"><div>
+    <p>Order on WhatsApp — we typically reply within 10 minutes</p>
+    <p>UK sizes 6 to 18 · Size guide on every piece</p>
+    <p>Embroidered with love in Abuja</p>
+    <p>Order on WhatsApp — we typically reply within 10 minutes</p></div></div>`;
+  const headerInner = (light, logoH) => `
+    <div class="hdr-in">
+      <button type="button" class="menu-btn label" data-open="menu" aria-label="Open menu"${light ? ' style="color:#fff"' : ''}>Menu</button>
+      <nav aria-label="Main">${NAV_L.map((n) => navLink(n, light)).join('')}</nav>
+      <a href="index.html" class="logo" aria-label="Xhayor Piece, home"><img src="${light ? LOGO.white : LOGO.ink}" alt="Xhayor"${logoH ? ` style="height:${logoH}"` : ''}></a>
+      <div class="right">${NAV_R.map((n) => navLink(n, light).replace('class="g', 'class="hide-m g')).join('')}
+        <button type="button" class="bag-btn" data-open="bag"${light ? ' style="color:#fff"' : ''}>Bag (<span class="bag-n">0</span>)</button></div>
+    </div>`;
+  const header = isHome
+    ? `<header class="hdr hdr-over">${headerInner(true)}</header><div class="hdr hdr-stuck">${headerInner(false)}</div>`
+    : `<header class="hdr" style="position:sticky;top:0">${headerInner(false)}</header>`;
+  const footer = `<footer class="ftr" id="contact-footer"><div class="wrap">
+    <div class="cols">
+      <div class="news">
+        <span class="label k">Join the list</span>
+        <p class="lead" style="font-size:clamp(28px,2.6vw,36px);margin:0">Be the first to see <em>new pieces</em>, discounts and updates.</p>
+        <form onsubmit="event.preventDefault();XP.toast('Thank you — you are on the list');this.reset()"><label for="xp-email" class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Email address</label>
+          <input id="xp-email" type="email" required placeholder="Your email address"><button class="label" type="submit">Subscribe</button></form>
+      </div>
+      <div class="links">
+        <div><span class="label k" style="margin-bottom:6px">Shop</span>${ORDER.map((k) => `<a class="g" href="product.html?p=${k}">${PRODUCTS[k].name}</a>`).join('')}<a class="g" href="shop.html">Shop all</a></div>
+        <div><span class="label k" style="margin-bottom:6px">Explore</span><a class="g" href="lookbook.html">Lookbook</a><a class="g" href="about.html">Our story</a><a class="g" href="size-guide.html">Size guide</a></div>
+        <div><span class="label k" style="margin-bottom:6px">Client care</span><a class="g" href="contact.html">Contact &amp; ordering</a><a class="g" href="https://wa.me/${WHATSAPP}" target="_blank" rel="noopener">WhatsApp</a><a class="g" href="tel:+2349076667371">+234 907 666 7371</a><a class="g" href="https://www.instagram.com/xhayorpiece/" target="_blank" rel="noopener">Instagram</a></div>
+      </div>
+    </div>
+    <div class="big r"><img src="${LOGO.white}" alt="Xhayor"></div>
+    <div class="base"><span>© 2026 Xhayor Piece</span><span>FCT, Abuja, Nigeria</span></div>
+  </div></footer>`;
+  const overlays = `
+    <div class="scrim" data-close></div>
+    <aside class="drawer" role="dialog" aria-modal="true" aria-label="Your bag">
+      <div class="hd"><h2 class="h-md">Your bag</h2><button class="x" type="button" data-close aria-label="Close bag">×</button></div>
+      <div class="bag-items"></div>
+      <div class="bag-foot"><div class="t"><span>Total</span><span class="bag-total"></span></div>
+        <p class="muted" style="margin:0;font-size:13px">Orders are confirmed on WhatsApp. Tap below and your order is ready to send.</p>
+        <a class="btn btn-block bag-wa" target="_blank" rel="noopener" href="#">Order on WhatsApp</a></div>
+    </aside>
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Size guide"><div class="box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 class="h-md">Size <em>guide</em></h2><button class="x" type="button" data-close aria-label="Close size guide">×</button></div>
+      <p class="muted" style="margin:0 0 18px;font-size:13px">Measurements in inches, with centimetres in brackets.</p>
+      ${guideTable()}
+      <p style="margin:20px 0 0;font-size:14px">If you are between sizes, we recommend sizing up. <a class="u" href="size-guide.html">How to measure</a></p>
+    </div></div>
+    <nav class="mnav" aria-label="Menu"><div class="top"><img src="${LOGO.white}" alt="Xhayor" style="height:34px;width:auto"><button class="x" type="button" data-close aria-label="Close menu" style="color:#fff;border-color:rgba(255,255,255,.3)">×</button></div>
+      <ul>${[['index.html', 'Home'], ...NAV_L, ...NAV_R].map(([h, l], i) => `<li style="animation-delay:${0.08 * i}s"><a href="${h}">${l}</a></li>`).join('')}</ul>
+      <a class="label" href="https://wa.me/${WHATSAPP}" target="_blank" rel="noopener" style="color:#A79E94">Order on WhatsApp</a></nav>
+    <div class="toast" role="status" aria-live="polite"></div>`;
+  function guideTable() {
+    return `<table class="guide"><thead><tr><th>UK size</th><th>Bust</th><th>Waist</th><th>Hips</th></tr></thead><tbody>${GUIDE.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  }
+
+  document.body.insertAdjacentHTML('afterbegin', announce + header);
+  const foot = document.getElementById('site-footer');
+  (foot || document.body).insertAdjacentHTML(foot ? 'beforebegin' : 'beforeend', footer);
+  if (foot) foot.remove();
+  document.body.insertAdjacentHTML('beforeend', overlays);
+
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const scrim = $('.scrim'), drawer = $('.drawer'), modal = $('.modal'), mnav = $('.mnav'), toastEl = $('.toast');
+  let lastFocus = null;
+  function open(which) {
+    lastFocus = document.activeElement;
+    closeAll(true);
+    if (which === 'bag') { renderBag(); drawer.classList.add('on'); scrim.classList.add('on'); setTimeout(() => $('.x', drawer).focus(), 50); }
+    if (which === 'guide') { modal.classList.add('on'); scrim.classList.add('on'); setTimeout(() => $('.x', modal).focus(), 50); }
+    if (which === 'menu') { mnav.classList.add('on'); setTimeout(() => $('.x', mnav).focus(), 50); }
+    document.documentElement.style.overflow = 'hidden';
+  }
+  function closeAll(silent) {
+    [drawer, modal, mnav, scrim].forEach((e) => e.classList.remove('on'));
+    document.documentElement.style.overflow = '';
+    if (!silent && lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  document.addEventListener('click', (e) => {
+    const o = e.target.closest('[data-open]'); if (o) { e.preventDefault(); open(o.dataset.open); return; }
+    if (e.target.closest('[data-close]') || e.target === modal) { closeAll(); return; }
+    const rm = e.target.closest('[data-remove]'); if (rm) { const b = readBag(); b.splice(+rm.dataset.remove, 1); writeBag(b); renderBag(); }
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAll(); });
+
+  function renderBag() {
+    const bag = readBag();
+    $$('.bag-n').forEach((n) => (n.textContent = bag.length));
+    const items = bag.map(itemInfo).filter(Boolean);
+    $('.bag-items').innerHTML = items.length ? items.map((it, i) => `<div class="bag-item"><img src="${it.img}" alt=""><div style="display:flex;flex-direction:column;gap:2px"><span class="n">${it.name}</span><span class="s">${it.colour} · UK ${it.size}</span><span>${naira(it.amount)}</span><button type="button" data-remove="${i}">Remove</button></div></div>`).join('')
+      : `<p class="muted" style="margin:0">Your bag is empty. Pick a piece, choose your size and add it here.</p><a class="btn btn-ghost" href="shop.html" style="margin-top:24px;align-self:flex-start">Shop the collection</a>`;
+    const total = items.reduce((t, it) => t + it.amount, 0);
+    $('.bag-foot').style.display = items.length ? '' : 'none';
+    $('.bag-total').textContent = naira(total);
+    const msg = 'Hello Xhayor Piece, I would like to order:\n' + items.map((it, i) => `${i + 1}. ${it.name} — ${it.colour}, UK ${it.size} — ${naira(it.amount)}`).join('\n') + '\nTotal: ' + naira(total);
+    $('.bag-wa').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg);
+  }
+  function toast(t) { toastEl.textContent = t; toastEl.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => toastEl.classList.remove('on'), 2200); }
+
+  /* ---------- motion ---------- */
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: 0.12, rootMargin: '0px 0px -6% 0px' }) : null;
+  function observe() { $$('.r:not([data-o]), .mask:not([data-o])').forEach((el) => { el.dataset.o = 1; io ? io.observe(el) : el.classList.add('is-in'); }); }
+  if (isHome) {
+    const stuck = $('.hdr-stuck');
+    const onS = () => stuck.classList.toggle('on', (window.scrollY || 0) > Math.max(560, window.innerHeight * 0.8));
+    window.addEventListener('scroll', onS, { passive: true }); onS();
+  }
+  $$('video[autoplay]').forEach((v) => { v.muted = true; const p = v.play && v.play(); if (p && p.catch) p.catch(() => {}); });
+  // soft page transition between pages of the site
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank') return;
+    const href = a.getAttribute('href'); if (!href || href.startsWith('#') || /^(https?:|tel:|mailto:)/.test(href)) return;
+    if (href.split('#')[0] === location.pathname.split('/').pop() && href.includes('#')) return;
+    e.preventDefault(); document.body.classList.add('xp-leaving'); setTimeout(() => (location.href = href), 380);
+  });
+  window.addEventListener('pageshow', (e) => { if (e.persisted) document.body.classList.remove('xp-leaving'); });
+
+  window.XP = {
+    observe, toast, open, guideTable,
+    addToBag(p, c, size) { const b = readBag(); b.push({ p, c, size }); writeBag(b); renderBag(); toast('Added to your bag'); setTimeout(() => open('bag'), 350); },
+    card(pid, cid, opts) {
+      const p = PRODUCTS[pid], col = p.colours.find((x) => x.id === cid) || p.colours[0];
+      const card = CARDS.find((c) => c[0] === pid && c[1] === col.id);
+      const a = card ? card[3] : col.imgs[0][0], b = card ? card[4] : (col.imgs[1] || col.imgs[0])[0];
+      return `<a class="card${opts && opts.reveal === false ? '' : ' r'}" href="product.html?p=${pid}&c=${col.id}"${opts && opts.delay ? ` style="transition-delay:${opts.delay}s"` : ''}>
+        <div class="ph swap zoom"><img src="${B(a)}" alt="${p.name} in ${col.label.toLowerCase()}" loading="lazy"><img class="b" src="${B(b)}" alt="" loading="lazy"></div>
+        <span class="nm">${p.name}</span><span class="meta"><span>${col.label}</span><b>${p.price}</b></span></a>`;
+    }
+  };
+  renderBag();
+  requestAnimationFrame(observe);
+})();
