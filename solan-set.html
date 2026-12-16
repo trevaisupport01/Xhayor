@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=28564958">
+<link rel="stylesheet" href="css/site.css?v=140b19c7">
 <style>
 .pd{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(40px,6vw,96px);align-items:start}
 .gal{display:grid;grid-template-columns:72px 1fr;gap:16px}
@@ -55,7 +55,7 @@
       <p id="pdesc" style="margin:0;color:#4B4540;max-width:460px;line-height:1.75">An oversized polka-dot blouse with a high stand collar, a front that splits open at the hem and an open slit down the back. The balloon sleeves are ruched along the arm with drawstring ties, and a full black maxi skirt with a tie waist finishes the set.</p>
       <div style="display:flex;flex-direction:column;gap:14px"><span class="label">Colour — <span id="cname"></span></span><div id="swatches" style="display:flex;gap:14px"></div></div>
       <div style="display:flex;flex-direction:column;gap:14px">
-        <div style="display:flex;justify-content:space-between;align-items:center"><span class="label">Size (UK) — <span id="sname">Choose one</span></span><button type="button" class="label u" data-open="guide" style="min-height:44px">Size guide</button></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span class="label">Size (UK) — <span id="sname">Choose one</span></span><span style="display:flex;gap:20px;align-items:center"><a class="label u" href="#fit" style="min-height:44px;display:inline-flex;align-items:center">Try it on</a><button type="button" class="label u" data-open="guide" style="min-height:44px">Size guide</button></span></div>
         <div id="sizes" role="group" aria-label="Size" style="display:flex;flex-wrap:wrap;gap:8px"></div>
         <p id="need" role="alert" style="margin:0;font-size:14px;color:var(--accent);visibility:hidden">Please choose a size first.</p>
       </div>
@@ -69,6 +69,8 @@
     </div>
   </div>
 </div></section>
+
+<section class="section" id="fit" style="scroll-margin-top:70px;padding-top:clamp(40px,6vw,80px)"><div class="wrap"><div id="fitroom"></div></div></section>
 
 <section class="section" style="background:var(--ivory)"><div class="wrap" style="display:flex;flex-direction:column;gap:44px">
   <div class="center r" style="gap:14px"><span class="label muted" id="dlabel"></span><h2 class="h-lg">In the <em>details</em></h2></div>
@@ -86,7 +88,8 @@
 </main>
 <div id="site-footer"></div>
 <script src="js/data.js?v=c99704b9"></script>
-<script src="js/app.js?v=16db2857"></script>
+<script src="js/app.js?v=04a1cd28"></script>
+<script src="js/fit.js?v=653d48d5"></script>
 <script>
 const q = new URLSearchParams(location.search);
 // Built pages (zuri-dress.html etc.) carry data-p; old product.html?p= links forward to them.
@@ -115,14 +118,14 @@ function draw() {
   if (P.motion && !$('dB').querySelector('video')) { const el = $('dB'); el.style.aspectRatio = '9 / 16'; el.innerHTML = `<video data-src="${P.motion}" poster="${P.motion.replace('.mp4', '.jpg')}" muted loop playsinline preload="none" aria-label="${P.name} in motion" style="width:100%;height:100%;object-fit:cover"></video>`; $('capB').textContent = 'In motion'; XP.lazyVideos(); }
   $('ask').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hello Xhayor Piece, I have a question about the ' + P.name + ' in ' + c.label + '.');
 }
-$('swatches').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { cid = b.dataset.c; img = 0; history.replaceState(null, '', PURL(pid, cid)); draw(); } });
+$('swatches').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { cid = b.dataset.c; img = 0; history.replaceState(null, '', PURL(pid, cid)); draw(); window.fitRoom && fitRoom.setColour(cid); } });
 $('thumbs').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) { img = +b.dataset.i; $('main').classList.remove('zoomed'); draw(); } });
 const canHover = matchMedia('(hover:hover)').matches;
 if (!canHover) $('main').style.cursor = 'default';
 $('main').addEventListener('click', () => { if (canHover) $('main').classList.toggle('zoomed'); });
 $('main').addEventListener('mousemove', e => { const r = $('main').getBoundingClientRect(); $('main-img').style.transformOrigin = ((e.clientX - r.left) / r.width * 100) + '% ' + ((e.clientY - r.top) / r.height * 100) + '%'; });
 $('main').addEventListener('mouseleave', () => $('main').classList.remove('zoomed'));
-$('sizes').addEventListener('click', e => { const b = e.target.closest('[data-z]'); if (!b) return; size = +b.dataset.z; document.querySelectorAll('.sz').forEach(x => x.setAttribute('aria-pressed', x === b)); $('sname').textContent = 'UK ' + size; $('need').style.visibility = 'hidden'; });
+$('sizes').addEventListener('click', e => { const b = e.target.closest('[data-z]'); if (!b) return; size = +b.dataset.z; $('sizes').querySelectorAll('.sz').forEach(x => x.setAttribute('aria-pressed', x === b)); window.fitRoom && fitRoom.setTry(size); $('sname').textContent = 'UK ' + size; $('need').style.visibility = 'hidden'; });
 $('add').addEventListener('click', () => { if (!size) { $('need').style.visibility = 'visible'; return; } XP.addToBag(pid, cid, size); $('add').textContent = 'Added to bag'; setTimeout(() => ($('add').textContent = 'Add to bag'), 1600); });
 const others = CARDS.filter(c => c[0] !== pid).filter((c, i, a) => a.findIndex(x => x[0] === c[0]) === i).concat(CARDS.filter(c => c[0] === pid && c[1] !== cid)).slice(0, 4);
 $('more').innerHTML = others.map((c, i) => XP.card(c[0], c[1], { delay: i * .08 })).join('');
@@ -130,6 +133,7 @@ const i = ORDER.indexOf(pid), pv = ORDER[(i + 3) % 4], nx = ORDER[(i + 1) % 4];
 $('prev').href = PURL(pv); $('prev').textContent = '← ' + PRODUCTS[pv].name;
 $('next').href = PURL(nx); $('next').textContent = PRODUCTS[nx].name + ' →';
 draw(); XP.observe();
+window.fitRoom = XPFit.mount(document.getElementById('fitroom'), { piece: pid, colour: cid, onColour: (c) => { if (c !== cid) { cid = c; img = 0; history.replaceState(null, '', PURL(pid, cid) + '#fit'); draw(); } }, onChoose: (z, c) => { if (c && c !== cid) { cid = c; img = 0; history.replaceState(null, '', PURL(pid, cid)); draw(); } const b = $('sizes').querySelector(`[data-z="${z}"]`); if (b) b.click(); document.querySelector('.pd').scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
 </script>
 </body>
 </html>

@@ -18,10 +18,10 @@
 
   /* ---------- chrome markup ---------- */
   const announce = `<div class="announce" role="region" aria-label="Announcements"><div>
-    <p>Order on WhatsApp — we typically reply within 10 minutes</p>
-    <p>UK sizes 6 to 18 · Size guide on every piece</p>
+    <p><span class="lg">Order on WhatsApp — we typically reply within 10 minutes</span><span class="sm">Order on WhatsApp · Reply in 10 min</span></p>
+    <p><span class="lg">UK sizes 6 to 18 · Size guide on every piece</span><span class="sm">UK sizes 6–18 · Size guide on each piece</span></p>
     <p>Embroidered with love in Abuja</p>
-    <p>Order on WhatsApp — we typically reply within 10 minutes</p></div></div>`;
+    <p><span class="lg">Order on WhatsApp — we typically reply within 10 minutes</span><span class="sm">Order on WhatsApp · Reply in 10 min</span></p></div></div>`;
   const headerInner = (light, logoH) => `
     <div class="hdr-in">
       <button type="button" class="menu-btn label" data-open="menu" aria-label="Open menu"${light ? ' style="color:#fff"' : ''}>Menu</button>

@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=28564958">
+<link rel="stylesheet" href="css/site.css?v=140b19c7">
 </head>
 <body data-page="home">
 
@@ -77,11 +77,6 @@
   </a>
 </section>
 
-<section class="section"><div class="wrap">
-  <div class="center r" style="gap:14px;margin-bottom:48px"><span class="label muted">Four pieces</span><h2 class="h-lg">Shop by <em>piece</em></h2></div>
-  <div id="tiles" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px"></div>
-</div></section>
-
 <section style="background:var(--ivory)" class="section"><div class="wrap">
   <div class="r" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:24px;margin-bottom:44px">
     <div style="display:flex;flex-direction:column;gap:14px"><span class="label muted">The lookbook</span><h2 class="h-lg">Made to <em>be seen</em></h2></div>
@@ -94,27 +89,15 @@
   <style>@media (max-width:760px){.lb-teaser{grid-template-columns:1fr 1fr !important}.lb-teaser a:first-child{grid-column:1/-1}.lb-teaser a{margin-top:0 !important}}</style>
 </div></section>
 
-<section style="display:flex;flex-wrap:wrap">
-  <div class="mask" style="flex:1 1 460px;min-width:0;min-height:620px;overflow:hidden;position:relative"><img loading="lazy" decoding="async" src="a/aa76da92438b9ffe24def10ea4aeb0fa.jpg" alt="Model in the black polka-dot Solan Set, close-up of the high collar" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%"></div>
-  <div class="r" style="flex:1 1 460px;min-width:0;padding:clamp(56px,8vw,120px) clamp(20px,6vw,100px);display:flex;flex-direction:column;justify-content:center;gap:30px">
-    <span class="label muted">How to order</span><h2 class="h-lg">Made <em>around you</em></h2>
-    <div style="max-width:520px"><div class="acc">
-<details open><summary>Choose your piece</summary><div class="body">Browse the collection and pick your colour. Every piece comes in UK sizes 6 to 18.</div></details>
-<details><summary>Find your fit</summary><div class="body">Check your bust, waist and hips against the <a class="u" href="size-guide.html">size guide</a>. If you are between sizes, we recommend sizing up.</div></details>
-<details><summary>Order on WhatsApp</summary><div class="body">Add pieces to your bag and tap <strong>Order on WhatsApp</strong>. Your order arrives ready to send, and we typically reply within 10 minutes.</div></details>
-</div></div>
-    <div style="display:flex;flex-wrap:wrap;gap:24px;align-items:center"><a class="btn" href="shop.html">Start shopping</a><a class="label u" href="contact.html">Ordering &amp; contact</a></div>
-  </div>
-</section>
-<section class="trust"><div class="wrap"><div class="row">
-<div class="r"><span class="t">Order on <em>WhatsApp</em></span><span class="muted" style="font-size:13px">We typically reply within 10 minutes</span></div>
-<div class="r" style="transition-delay:.12s"><span class="t">UK sizes <em>6 to 18</em></span><span class="muted" style="font-size:13px">A full size guide on every piece</span></div>
-<div class="r" style="transition-delay:.24s"><span class="t">Based in <em>Abuja</em></span><span class="muted" style="font-size:13px">FCT, Nigeria</span></div>
+<section class="trust" aria-label="How to order"><div class="wrap"><div class="row">
+<a class="r" href="shop.html"><span class="label muted">01 · Choose</span><span class="t">Pick your <em>piece</em></span><span class="muted" style="font-size:13px">Every piece in UK sizes 6 to 18</span></a>
+<a class="r" href="size-guide.html#fit" style="transition-delay:.12s"><span class="label muted">02 · Fit</span><span class="t">Find your <em>size</em></span><span class="muted" style="font-size:13px">Try the fitting room or size guide</span></a>
+<a class="r" href="contact.html" style="transition-delay:.24s"><span class="label muted">03 · Order</span><span class="t">Order on <em>WhatsApp</em></span><span class="muted" style="font-size:13px">We typically reply within 10 minutes</span></a>
 </div></div></section>
 </main>
 <div id="site-footer"></div>
 <script src="js/data.js?v=c99704b9"></script>
-<script src="js/app.js?v=16db2857"></script>
+<script src="js/app.js?v=04a1cd28"></script>
 <script>
 (function heroVideo() {
   const v = document.getElementById('hero-video'); if (!v) return;
@@ -145,9 +128,6 @@ window.addEventListener('resize', measure);
 document.getElementById('rail-prev').onclick = () => rail.scrollBy({ left: -rail.clientWidth * .8, behavior: 'smooth' });
 document.getElementById('rail-next').onclick = () => rail.scrollBy({ left: rail.clientWidth * .8, behavior: 'smooth' });
 draw();
-document.getElementById('tiles').innerHTML = ORDER.map((k, i) => `<a class="r" href="${PURL(k)}" style="transition-delay:${i * .12}s;display:flex;flex-direction:column">
-  <div class="zoom" style="aspect-ratio:3/4;background:var(--stone)"><img src="${B(TILE_IMG[k])}" alt="${PRODUCTS[k].name}" style="width:100%;height:100%;object-fit:cover" loading="lazy"></div>
-  <div style="padding:18px 0 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)"><span style="font-family:var(--serif);font-size:24px">${PRODUCTS[k].name}</span><span class="muted" style="font-size:13px">${PRODUCTS[k].price}</span></div></a>`).join('');
 XP.observe();
 </script>
 </body>
