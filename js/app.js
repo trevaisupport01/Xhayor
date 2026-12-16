@@ -131,8 +131,21 @@
   const conn = navigator.connection || {};
   const saveData = !!conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '');
   const playV = (v) => { v.muted = true; const p = v.play && v.play(); if (p && p.catch) p.catch(() => {}); };
-  const vio = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; const v = e.target; vio.unobserve(v); v.src = v.dataset.src; v.removeAttribute('data-src'); playV(v); }), { rootMargin: '300px 0px' }) : null;
-  function lazyVideos() { if (saveData) return; $$('video[data-src]').forEach((v) => { if (v.dataset.lv) return; v.dataset.lv = 1; vio ? vio.observe(v) : (v.src = v.dataset.src, playV(v)); }); }
+  // Sharp videos come in three formats: AV1 (smallest), HEVC (iPhone/Mac), H.264 (works everywhere).
+  // bestVideo('a/hero-land-v2', 1920, 1080) picks the best one this device plays smoothly.
+  const FORMATS = [['av1', 'video/mp4; codecs="av01.0.12M.08"'], ['hevc', 'video/mp4; codecs="hvc1.1.6.L150.B0"']];
+  function bestVideo(base, w, h) {
+    const h264 = base + '-h264.mp4';
+    const probe = document.createElement('video');
+    const ok = FORMATS.filter(([, t]) => probe.canPlayType && probe.canPlayType(t) === 'probably');
+    if (!ok.length) return Promise.resolve(h264);
+    if (!navigator.mediaCapabilities || !navigator.mediaCapabilities.decodingInfo) return Promise.resolve(base + '-' + ok[0][0] + '.mp4');
+    return ok.reduce((p, [id, t]) => p.then((found) => found || navigator.mediaCapabilities.decodingInfo({ type: 'file', video: { contentType: t, width: w, height: h, bitrate: 4000000, framerate: 30 } })
+      .then((r) => (r.supported && r.smooth ? base + '-' + id + '.mp4' : null)).catch(() => null)), Promise.resolve(null)).then((f) => f || h264);
+  }
+  const loadV = (v) => { const go = (src) => { v.src = src; playV(v); }; if (v.dataset.base) bestVideo(v.dataset.base, +v.dataset.w, +v.dataset.h).then(go); else go(v.dataset.src); v.removeAttribute('data-src'); };
+  const vio = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; const v = e.target; vio.unobserve(v); loadV(v); }), { rootMargin: '300px 0px' }) : null;
+  function lazyVideos() { if (saveData) return; $$('video[data-src], video[data-base]').forEach((v) => { if (v.dataset.lv) return; v.dataset.lv = 1; vio ? vio.observe(v) : loadV(v); }); }
   lazyVideos();
   // Floating WhatsApp button on every page
   document.body.insertAdjacentHTML('beforeend', `<a class="wa-fab" href="https://wa.me/${WHATSAPP}" target="_blank" rel="noopener" aria-label="Chat with Xhayor Piece on WhatsApp"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.4.7 4.7 1.9 6.7L3 29l6.9-2.2c1.9 1 4 1.6 6.1 1.6 7 0 12.7-5.7 12.7-12.7S23 3 16 3zm0 23.2c-2 0-3.9-.5-5.5-1.5l-.4-.2-4.1 1.3 1.3-4-.3-.4c-1.1-1.7-1.7-3.7-1.7-5.7C5.3 9.8 10.1 5 16 5s10.7 4.8 10.7 10.6S21.9 26.2 16 26.2zm5.9-8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.8 5 .8.4 1.4.6 1.9.7.8.3 1.6.2 2.2.1.7-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.7-.4z"/></svg></a>`);
@@ -146,7 +159,7 @@
   window.addEventListener('pageshow', (e) => { if (e.persisted) document.body.classList.remove('xp-leaving'); });
 
   window.XP = {
-    observe, toast, open, guideTable, lazyVideos,
+    observe, toast, open, guideTable, lazyVideos, bestVideo, saveData,
     addToBag(p, c, size) { const b = readBag(); b.push({ p, c, size }); writeBag(b); renderBag(); toast('Added to your bag'); setTimeout(() => open('bag'), 350); },
     card(pid, cid, opts) {
       const p = PRODUCTS[pid], col = p.colours.find((x) => x.id === cid) || p.colours[0];

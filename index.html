@@ -119,12 +119,15 @@
 (function heroVideo() {
   const v = document.getElementById('hero-video'); if (!v) return;
   const wide = matchMedia('(min-aspect-ratio:1/1)');
+  // Full-resolution hero: landscape on wide screens, portrait on phones; sharpest format the device plays smoothly.
+  const HERO = { land: ['a/hero-land-v2', 1920, 1080], port: ['a/hero-port-v2', 1080, 1920] };
+  let shown = '';
   function set() {
-    const src = wide.matches ? 'a/hero-land.mp4' : 'a/ccbf81ddcf85f3f2ec33e497d6c25074.mp4';
-    if (v.getAttribute('src') === src) return;
-    v.poster = wide.matches ? 'a/hero-land.jpg' : 'a/be1248035a5889f9a1ebb203a18e7fbd.jpg';
-    const c = navigator.connection || {}; if (c.saveData || /(^|-)2g$/.test(c.effectiveType || '')) return; // data saver: keep the still image
-    v.src = src; v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {});
+    const k = wide.matches ? 'land' : 'port'; if (shown === k) return; shown = k;
+    const [base, w, h] = HERO[k];
+    v.poster = base + '.jpg';
+    if (XP.saveData) return; // data saver: keep the still image
+    XP.bestVideo(base, w, h).then((src) => { if (shown !== k) return; v.src = src; v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); });
   }
   set(); wide.addEventListener && wide.addEventListener('change', set);
 })();
