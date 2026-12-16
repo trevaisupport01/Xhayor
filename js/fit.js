@@ -100,7 +100,7 @@
   const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 
   function mount(root, opts) {
-    const st = { piece: opts.piece || 'zuri', colour: opts.colour, body: bodyOf(12), bodySize: 12, custom: false, size: 12, unit: 'in', i: 0, set: null, tone: store.get('xp-tone') };
+    const st = { pos: 0, closeI: -1, piece: opts.piece || 'zuri', colour: opts.colour, body: bodyOf(12), bodySize: 12, custom: false, size: 12, unit: 'in', i: 0, set: null, tone: store.get('xp-tone') };
     if (!RANK[st.tone]) st.tone = null;
     if (!st.colour) st.colour = PRODUCTS[st.piece].colours[0].id;
     st.size = recommend(st.piece, st.body) || 18;
@@ -147,60 +147,106 @@
     /* ----- viewer ----- */
     function buildViewer(spin) {
       st.set = frames(st.piece, st.colour);
-      framesEl.innerHTML = all().map((f, i) => `<img src="${f.src}" alt="${PRODUCTS[st.piece].name} in ${st.set.colour.label.toLowerCase()}, ${f.label.toLowerCase()}" ${i ? 'loading="lazy" ' : ''}decoding="async" draggable="false">`).join('');
-      // warm the turn-around frames so turning is instant
-      st.set.turn.forEach((f) => { const im = new Image(); im.src = f.src; });
+      // every angle loads straight away so the turn never waits for a photo
+      framesEl.innerHTML = all().map((f) => `<img src="${f.src}" alt="${PRODUCTS[st.piece].name} in ${st.set.colour.label.toLowerCase()}, ${f.label.toLowerCase()}" decoding="async" draggable="false">`).join('');
       $('.fr-dots').innerHTML = st.set.turn.map((f, i) => `<button type="button" data-i="${i}" aria-label="${f.label}"><span></span></button>`).join('');
       $('.fr-close').innerHTML = st.set.close.map((f, i) => `<button type="button" data-ci="${i}" aria-label="Close-up: ${f.label}"><img src="${f.src}" alt="" loading="lazy"><span>${f.label}</span></button>`).join('');
       $('.fr-fabric').textContent = FABRIC[st.piece];
-      show(0);
+      cancelAnimationFrame(tw); st.pos = 0; st.closeI = -1; st.i = -1; render();
       if (spin) tour();
     }
-    function show(i) {
-      const list = all();
-      st.i = (i + list.length) % list.length;
-      Array.from(framesEl.children).forEach((im, k) => im.classList.toggle('on', k === st.i));
-      const f = list[st.i];
+
+    /* Turntable: the photos sit on a ring and swing round a vertical axis behind the model as she turns.
+       st.pos is a continuous position along the angles (0 = front, 1 = side, 2 = back ...). */
+    const ANG = 62; // how far each photo swings while handing over to the next
+    const mod = (a, n) => ((a % n) + n) % n;
+    function render() {
+      const imgs = Array.from(framesEl.children), n = st.set.turn.length, R = Math.round(view.clientWidth * 0.62);
+      let shown;
+      if (st.closeI >= 0) { // a close-up: shown flat, no turning
+        shown = n + st.closeI;
+        imgs.forEach((im, k) => { im.style.opacity = k === shown ? 1 : 0; im.style.transform = 'none'; im.style.filter = ''; im.style.zIndex = 1; });
+      } else {
+        const base = Math.floor(st.pos), p = st.pos - base, a = mod(base, n), b = mod(base + 1, n);
+        const e = p * p * (3 - 2 * p); // smooth in and out
+        imgs.forEach((im, k) => {
+          im.style.transformOrigin = `50% 50% ${-R}px`;
+          if (k === a) {
+            im.style.transform = `rotateY(${-e * ANG}deg)`; im.style.opacity = 1 - Math.max(0, (e - 0.35) / 0.65);
+            im.style.filter = `brightness(${1 - 0.35 * e})`; im.style.zIndex = e < 0.5 ? 2 : 1;
+          } else if (k === b && p > 0) {
+            im.style.transform = `rotateY(${(1 - e) * ANG}deg)`; im.style.opacity = Math.min(1, e / 0.65);
+            im.style.filter = `brightness(${0.65 + 0.35 * e})`; im.style.zIndex = e < 0.5 ? 1 : 2;
+          } else { im.style.opacity = 0; im.style.zIndex = 0; }
+        });
+        shown = p < 0.5 ? a : b;
+      }
+      if (shown !== st.i || st.closeI >= 0) label(shown);
+    }
+    function label(i) {
+      const f = all()[i]; st.i = i;
       $('.fr-angle').textContent = f.label;
-      $$('.fr-dots button').forEach((b) => b.setAttribute('aria-current', +b.dataset.i === st.i));
-      $$('.fr-close button').forEach((b) => b.setAttribute('aria-current', st.set.turn.length + +b.dataset.ci === st.i));
+      $$('.fr-dots button').forEach((b) => b.setAttribute('aria-current', st.closeI < 0 && +b.dataset.i === i));
+      $$('.fr-close button').forEach((b) => b.setAttribute('aria-current', +b.dataset.ci === st.closeI));
       view.setAttribute('aria-label', `${PRODUCTS[st.piece].name}, ${st.set.colour.label}: ${f.label}. Use the arrow keys to turn.`);
     }
-    const step = (d) => { const n = st.set.turn.length; show(st.i >= n ? (d > 0 ? 0 : n - 1) : (st.i + d + n) % n); };
+    let tw = 0;
+    function turnTo(target, dur) { // animate the turntable to a position
+      cancelAnimationFrame(tw); st.closeI = -1;
+      if (reduce) { st.pos = target; render(); return; }
+      const from = st.pos, t0 = performance.now(); dur = dur || 900;
+      const f = (t) => { const k = Math.min(1, (t - t0) / dur), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; st.pos = from + (target - from) * e; render(); if (k < 1) tw = requestAnimationFrame(f); };
+      tw = requestAnimationFrame(f);
+    }
+    const step = (d) => { if (st.closeI >= 0) { turnTo(Math.round(st.pos)); return; } turnTo(Math.round(st.pos) + d); };
+    const show = (i) => { const n = st.set.turn.length, cur = Math.round(st.pos); let d = mod(i - cur, n); if (d > n / 2) d -= n; turnTo(cur + d, 700 + 250 * Math.abs(d)); };
+    const showClose = (ci) => { cancelAnimationFrame(tw); st.closeI = ci; render(); };
     let tourT = 0;
     let touched = false, inView = false;
-    function tour() { // keep turning through the angles (front, side, back...) until the shopper takes over
+    function tour() { // keep turning slowly through the angles until the shopper takes over
       clearTimeout(tourT); if (touched || reduce || !inView) return;
-      const go = () => { if (touched || !inView) return; step(1); tourT = setTimeout(go, 2200); };
-      tourT = setTimeout(go, 1600);
+      const go = () => { if (touched || !inView) return; turnTo(Math.round(st.pos) + 1, 1500); tourT = setTimeout(go, 3200); };
+      tourT = setTimeout(go, 1400);
     }
     const stopTour = () => { touched = true; clearTimeout(tourT); };
 
-    // drag or swipe to turn; hover (or press and hold on a phone) for the magnifier
+    // drag or swipe to turn her round; hover (or press and hold on a phone) for the magnifier
     let drag = null, holdT = 0, holding = false;
     view.addEventListener('pointerdown', (e) => {
       if (e.target.closest('.fr-arrow')) return;
-      stopTour(); drag = { x: e.clientX };
-      if (e.pointerType !== 'mouse') { const ev = { clientX: e.clientX, clientY: e.clientY, pointerType: e.pointerType }; holdT = setTimeout(() => { holding = true; drag = null; moveLens(ev); }, 350); }
+      stopTour(); cancelAnimationFrame(tw);
+      if (st.closeI >= 0) { st.closeI = -1; st.pos = Math.round(st.pos); render(); }
+      drag = { x: e.clientX, pos: st.pos, moved: false, lastX: e.clientX, lastT: performance.now(), v: 0 };
+      if (e.pointerType !== 'mouse') { const ev = { clientX: e.clientX, clientY: e.clientY, pointerType: e.pointerType }; holdT = setTimeout(() => { if (drag && !drag.moved) { holding = true; drag = null; moveLens(ev); } }, 380); }
     });
     view.addEventListener('pointermove', (e) => {
       if (holding) { moveLens(e); return; }
       if (drag) {
         const dx = e.clientX - drag.x;
-        if (Math.abs(dx) > 8) { clearTimeout(holdT); hideLens(); }
-        if (Math.abs(dx) > 48) { step(dx < 0 ? 1 : -1); drag.x = e.clientX; }
+        if (!drag.moved && Math.abs(dx) > 6) { drag.moved = true; clearTimeout(holdT); hideLens(); view.classList.add('turning'); }
+        if (drag.moved) {
+          st.pos = drag.pos - dx / (view.clientWidth * 0.75); render();
+          const t = performance.now(); drag.v = (e.clientX - drag.lastX) / Math.max(1, t - drag.lastT); drag.lastX = e.clientX; drag.lastT = t;
+        }
         return;
       }
       if (e.pointerType === 'mouse' && !e.target.closest('.fr-arrow')) moveLens(e); else if (e.pointerType === 'mouse') hideLens();
     });
-    const end = () => { clearTimeout(holdT); drag = null; if (holding) { holding = false; hideLens(); } };
+    const end = () => {
+      clearTimeout(holdT); view.classList.remove('turning');
+      if (drag && drag.moved) { // carry on a little with the flick, then settle on the nearest angle
+        const fling = -drag.v * 0.9; turnTo(Math.round(st.pos + Math.max(-1, Math.min(1, fling))), 650);
+      }
+      drag = null; if (holding) { holding = false; hideLens(); }
+    };
     view.addEventListener('pointerup', end); view.addEventListener('pointercancel', end);
     view.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') clearTimeout(tourT); }); // hold still while someone looks closely
-    view.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { drag = null; hideLens(); tour(); } });
+    view.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { if (drag) end(); hideLens(); tour(); } });
     view.addEventListener('contextmenu', (e) => e.preventDefault());
     view.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { stopTour(); step(1); e.preventDefault(); } if (e.key === 'ArrowLeft') { stopTour(); step(-1); e.preventDefault(); } });
     $('.fr-prev').onclick = () => { stopTour(); step(-1); };
     $('.fr-next').onclick = () => { stopTour(); step(1); };
+    window.addEventListener('resize', () => render());
 
     const Z = 2.6; // magnification
     function moveLens(e) {
@@ -226,7 +272,7 @@
     root.addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b || !root.contains(b)) return;
       if (b.dataset.i != null) { stopTour(); show(+b.dataset.i); }
-      else if (b.dataset.ci != null) { stopTour(); show(st.set.turn.length + +b.dataset.ci); }
+      else if (b.dataset.ci != null) { stopTour(); showClose(+b.dataset.ci); }
       else if (b.dataset.piece) { st.piece = b.dataset.piece; st.colour = (st.tone ? colourFor(st.piece, st.tone) : PRODUCTS[st.piece].colours[0]).id; st.size = recommend(st.piece, st.body) || 18; buildViewer(true); ui(); }
       else if (b.dataset.tone) { st.tone = b.dataset.tone; store.set('xp-tone', st.tone); ui(); setColour(colourFor(st.piece, st.tone).id, false); }
       else if (b.dataset.colour) setColour(b.dataset.colour, false);

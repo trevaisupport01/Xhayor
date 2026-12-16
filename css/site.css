@@ -112,8 +112,9 @@ html,body,body *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .fr-stage{position:sticky;top:96px;display:flex;flex-direction:column;gap:14px}
 .fr-view{position:relative;aspect-ratio:2/3;max-height:78vh;background:var(--stone);overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline-offset:3px}
 .fr-view:active{cursor:grabbing}.fr-view.lensing{cursor:zoom-in}
-.fr-frames img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.025);transition:opacity .7s ease,transform 1.4s cubic-bezier(.2,.7,.2,1);pointer-events:none}
-.fr-frames img.on{opacity:1;transform:none}
+.fr-frames{position:absolute;inset:0;perspective:1500px;perspective-origin:50% 45%;background:radial-gradient(120% 70% at 50% 40%,#3a332e 0%,#171412 100%)}
+.fr-frames img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;backface-visibility:hidden;will-change:transform,opacity;pointer-events:none}
+
 .fr-lens{position:absolute;left:0;top:0;width:min(170px,42%);aspect-ratio:1;border-radius:50%;border:2px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.35);background-repeat:no-repeat;pointer-events:none;opacity:0;transition:opacity .2s;z-index:3}
 .fr-lens.on{opacity:1}
 .fr-arrow{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.85);color:var(--ink);display:grid;place-items:center;z-index:2;opacity:.85;transition:opacity .2s,background .2s}
@@ -174,5 +175,5 @@ html,body,body *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .fr-note{margin:0;font-size:13px}
 @media (max-width:900px){.fr{display:flex;flex-direction:column;align-items:stretch;gap:32px}.fr-stage{position:relative;top:0}.fr-view{max-height:none;width:100%}}
 @media (max-width:480px){.fr-in{grid-template-columns:1fr}.fr-read li{grid-template-columns:14px 1fr}.fr-z{grid-column:2}.fr-read b,.fr-s{grid-column:2}}
-@media (prefers-reduced-motion:reduce){.fr-frames img{transition:none;transform:none}}
+
 .trust a.r:hover .t em{text-decoration:underline;text-underline-offset:4px}
