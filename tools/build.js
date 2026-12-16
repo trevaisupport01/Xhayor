@@ -95,6 +95,17 @@ for (const pid of ORDER) {
 fs.writeFileSync(path.join(ROOT, 'product.html'), tpl.replace(/<!-- seo:start[\s\S]*?<!-- seo:end -->\n?/, '')
   .replace(/<meta name="robots"[^>]*>\n?/, '').replace(/(<meta name="viewport"[^>]*>)/, '$1\n<meta name="robots" content="noindex, follow">'));
 
+// Stamp css/js links with a content hash (site.css?v=ab12cd34) so browsers never mix
+// a new page with an old cached script.
+const crypto = require('crypto');
+const stamp = {};
+for (const a of ['css/site.css', 'js/data.js', 'js/app.js']) stamp[a] = crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, a))).digest('hex').slice(0, 8);
+for (const f of fs.readdirSync(ROOT).filter((n) => n.endsWith('.html'))) {
+  const p = path.join(ROOT, f), before = fs.readFileSync(p, 'utf8');
+  const after = before.replace(/(["\/])(css\/site\.css|js\/data\.js|js\/app\.js)(\?v=[0-9a-f]+)?"/g, (m, q, a) => `${q}${a}?v=${stamp[a]}"`);
+  if (after !== before) fs.writeFileSync(p, after);
+}
+
 const today = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
