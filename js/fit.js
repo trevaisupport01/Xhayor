@@ -114,10 +114,11 @@
           <button type="button" class="fr-arrow fr-prev" aria-label="Turn left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M15 5l-7 7 7 7"/></svg></button>
           <button type="button" class="fr-arrow fr-next" aria-label="Turn right"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M9 5l7 7-7 7"/></svg></button>
           <span class="fr-angle"></span>
-          <span class="fr-hint">${hover ? 'Drag to turn · Hover to see the fabric' : 'Swipe to turn · Hold to see the fabric'}</span>
+          <button type="button" class="fr-full" aria-label="See the fabric full screen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+          <span class="fr-hint"><b>360°</b> ${hover ? 'Drag to turn · Hover to see the fabric' : 'Swipe to turn · Hold to see the fabric'}</span>
         </div>
         <div class="fr-dots" role="group" aria-label="Angles"></div>
-        <div class="fr-close-wrap"><span class="label muted">Up close</span><div class="fr-close"></div><p class="fr-fabric muted"></p></div>
+        <div class="fr-close-wrap"${opts.closeups === false ? ' hidden' : ''}><span class="label muted">Up close</span><div class="fr-close"></div><p class="fr-fabric muted"></p></div>
       </div>
       <div class="fr-panel">
         <div style="display:flex;flex-direction:column;gap:14px"><span class="label muted">Fitting room</span><h2 class="h-lg">Every angle, <em>your size</em></h2>
@@ -127,14 +128,13 @@
           <div class="fr-tones" role="group" aria-label="Your skin tone">${TONES.map((t) => `<button type="button" data-tone="${t.id}" aria-pressed="false"><span style="background:${t.hex}"></span>${t.label}</button>`).join('')}</div>
           <p class="fr-glow" aria-live="polite"></p></div>
         <div class="fr-row fr-swatches"></div>
-        <div class="fr-row"><div class="fr-h"><span class="label">Your size (UK)</span><button type="button" class="label u fr-mtoggle" aria-expanded="false">Enter my measurements</button></div>
+        <div class="fr-row"><div class="fr-h"><span class="label">Your usual size (UK)</span><button type="button" class="label u fr-mtoggle" aria-expanded="false">Enter my measurements</button></div>
           <div class="fr-sizes" role="group" aria-label="Your size">${sizeBtns('body')}</div>
           <form class="fr-meas" hidden>
             <div class="fr-units" role="group" aria-label="Units"><button type="button" class="chip" data-unit="in" aria-pressed="true">Inches</button><button type="button" class="chip" data-unit="cm" aria-pressed="false">Cm</button></div>
             <div class="fr-in">${ZONES.map((z) => `<label><span class="label muted">${NAMES[z]}</span><input type="number" inputmode="decimal" step="0.5" name="${z}"></label>`).join('')}</div>
             <p class="fr-err" role="alert" hidden></p>
           </form></div>
-        <div class="fr-row"><div class="fr-h"><span class="label">Size to check</span></div><div class="fr-sizes" role="group" aria-label="Size to check">${sizeBtns('try')}</div></div>
         <ul class="fr-read" aria-live="polite"></ul>
         <p class="fr-verdict"></p>
         <div class="fr-cta"></div>
@@ -213,7 +213,7 @@
     // drag or swipe to turn her round; hover (or press and hold on a phone) for the magnifier
     let drag = null, holdT = 0, holding = false;
     view.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('.fr-arrow')) return;
+      if (e.target.closest('.fr-arrow, .fr-full')) return;
       stopTour(); cancelAnimationFrame(tw);
       if (st.closeI >= 0) { st.closeI = -1; st.pos = Math.round(st.pos); render(); }
       drag = { x: e.clientX, pos: st.pos, moved: false, lastX: e.clientX, lastT: performance.now(), v: 0 };
@@ -230,7 +230,7 @@
         }
         return;
       }
-      if (e.pointerType === 'mouse' && !e.target.closest('.fr-arrow')) moveLens(e); else if (e.pointerType === 'mouse') hideLens();
+      if (e.pointerType === 'mouse' && !e.target.closest('.fr-arrow, .fr-full')) moveLens(e); else if (e.pointerType === 'mouse') hideLens();
     });
     const end = () => {
       clearTimeout(holdT); view.classList.remove('turning');
@@ -246,6 +246,7 @@
     view.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { stopTour(); step(1); e.preventDefault(); } if (e.key === 'ArrowLeft') { stopTour(); step(-1); e.preventDefault(); } });
     $('.fr-prev').onclick = () => { stopTour(); step(-1); };
     $('.fr-next').onclick = () => { stopTour(); step(1); };
+    $('.fr-full').onclick = () => { stopTour(); hideLens(); if (window.XPZoom) XPZoom.open(all().map((f) => ({ src: f.src, label: PRODUCTS[st.piece].name + ' · ' + f.label })), st.i); };
     window.addEventListener('resize', () => render());
 
     const Z = 2.6; // magnification

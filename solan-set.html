@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=36871b11">
+<link rel="stylesheet" href="css/site.css?v=1752b682">
 <style>
 .pd{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(40px,6vw,96px);align-items:start}
 .gal{display:grid;grid-template-columns:72px 1fr;gap:16px}
@@ -35,8 +35,8 @@
 .thumbs button[aria-current=true]{opacity:1;border-color:var(--ink)}.thumbs img{width:100%;height:100%;object-fit:cover}
 .main-ph{position:relative;aspect-ratio:2/3;background:var(--stone);overflow:hidden;cursor:zoom-in}
 .main-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s var(--ease),transform .6s var(--ease)}
-.main-ph.zoomed img{transform:scale(1.8)}
-.info{position:sticky;top:110px;display:flex;flex-direction:column;gap:28px}
+.main-ph{cursor:zoom-in;position:relative}.zoom-hint{position:absolute;right:14px;bottom:14px;display:flex;align-items:center;gap:8px;padding:9px 14px;background:rgba(255,255,255,.92);color:var(--ink);font-size:10px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;pointer-events:none;transition:background .3s}.main-ph:hover .zoom-hint{background:#fff}
+.info{position:sticky;top:110px;display:flex;flex-direction:column;gap:18px}
 .sw{width:34px;height:34px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 1px #D6CEC5}.sw[aria-pressed=true]{box-shadow:0 0 0 1px var(--ink)}
 .sz{min-width:54px;min-height:46px;padding:0 12px;border:1px solid #D6CEC5;font-size:13px;letter-spacing:.06em;transition:background-color .3s var(--ease),color .3s var(--ease)}.sz[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .pn{display:flex;justify-content:space-between;align-items:center;gap:20px;border-top:1px solid var(--line);padding:28px 0}
@@ -49,27 +49,29 @@
 <section style="padding:clamp(28px,4vw,48px) 0 clamp(80px,9vw,128px)"><div class="wrap">
   <div class="crumbs" style="justify-content:flex-start"><a href="index.html" class="g">Home</a><span>/</span><a href="shop.html" class="g">Shop</a><span>/</span><span id="crumb">Solan Set</span></div>
   <div class="pd">
-    <div class="gal r"><div class="thumbs" id="thumbs"></div><div class="main-ph" id="main" title="Click to zoom"><img id="main-img" src="a/99d580aca88516babb1383ead8d4f076.jpg" alt="Solan Set in black polka dot"></div></div>
+    <div class="gal r"><div class="thumbs" id="thumbs"></div><div class="main-ph" id="main" title="Tap to see the fabric up close" role="button" tabindex="0" aria-label="Open the photo full screen to zoom into the fabric"><img id="main-img" src="a/99d580aca88516babb1383ead8d4f076.jpg" alt="Solan Set in black polka dot"><span class="zoom-hint" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/></svg>See the fabric</span></div></div>
     <div class="info r">
-      <div style="display:flex;flex-direction:column;gap:14px"><span class="label muted" id="setlabel"></span><h1 class="h-lg" id="pname" style="font-size:clamp(48px,5vw,76px)">Solan Set</h1><span id="pprice" style="font-size:18px;letter-spacing:.02em">₦75,000</span></div>
+      <div style="display:flex;flex-direction:column;gap:14px"><span class="label muted" id="setlabel"></span><h1 class="h-lg" id="pname" style="font-size:clamp(44px,4.2vw,64px)">Solan Set</h1><span id="pprice" style="font-size:18px;letter-spacing:.02em">₦75,000</span></div>
       <p id="pdesc" style="margin:0;color:#4B4540;max-width:460px;line-height:1.75">An oversized polka-dot blouse with a high stand collar, a front that splits open at the hem and an open slit down the back. The balloon sleeves are ruched along the arm with drawstring ties, and a full black maxi skirt with a tie waist finishes the set.</p>
       <div style="display:flex;flex-direction:column;gap:14px"><span class="label">Colour — <span id="cname"></span></span><div id="swatches" style="display:flex;gap:14px"></div></div>
       <div style="display:flex;flex-direction:column;gap:14px">
-        <div style="display:flex;justify-content:space-between;align-items:center"><span class="label">Size (UK) — <span id="sname">Choose one</span></span><span style="display:flex;gap:20px;align-items:center"><a class="label u" href="#fit" style="min-height:44px;display:inline-flex;align-items:center">Try it on</a><button type="button" class="label u" data-open="guide" style="min-height:44px">Size guide</button></span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span class="label">Size (UK) — <span id="sname">Choose one</span></span><span style="display:flex;gap:20px;align-items:center"><a class="label u" href="#fit" style="min-height:44px;display:inline-flex;align-items:center">Try on</a><button type="button" class="label u" data-open="guide" style="min-height:44px">Size guide</button></span></div>
         <div id="sizes" role="group" aria-label="Size" style="display:flex;flex-wrap:wrap;gap:8px"></div>
         <p id="need" role="alert" style="margin:0;font-size:14px;color:var(--accent);visibility:hidden">Please choose a size first.</p>
       </div>
       <button type="button" class="btn btn-block" id="add">Add to bag</button>
-      <a class="label u" id="ask" target="_blank" rel="noopener" style="align-self:flex-start">Ask about this piece on WhatsApp</a>
+      <a class="label u" id="ask" target="_blank" rel="noopener" style="align-self:flex-start;display:inline-flex;align-items:center">Ask about this piece on WhatsApp</a>
       <div class="acc">
         <details open><summary>Details</summary><div class="body" id="specs"></div></details>
         <details><summary>Size &amp; fit</summary><div class="body">Available in UK sizes 6 to 18. Check your bust, waist and hips against the <a class="u" href="size-guide.html">size guide</a> — if you are between sizes, we recommend sizing up.</div></details>
+        <details id="dlv" hidden><summary>Delivery &amp; returns</summary><div class="body"></div></details>
         <details><summary>How to order</summary><div class="body">Add the piece to your bag, then tap <strong>Order on WhatsApp</strong>. Your order arrives ready to send, and we typically reply within 10 minutes. <a class="u" href="contact.html">More on ordering</a></div></details>
       </div>
     </div>
   </div>
 </div></section>
 
+<section class="section" id="reviews" hidden><div class="wrap" id="rv"></div></section>
 <section class="section" id="fit" style="scroll-margin-top:70px;padding-top:clamp(40px,6vw,80px)"><div class="wrap"><div id="fitroom"></div></div></section>
 
 <section class="section" style="background:var(--ivory)"><div class="wrap" style="display:flex;flex-direction:column;gap:44px">
@@ -87,9 +89,11 @@
 </div></section>
 </main>
 <div id="site-footer"></div>
-<script src="js/data.js?v=c99704b9"></script>
-<script src="js/app.js?v=04a1cd28"></script>
-<script src="js/fit.js?v=1e047bb4"></script>
+<div class="buybar" id="buybar" aria-hidden="true"><div class="bb-t"><b id="bb-n"></b><span id="bb-s"></span></div><a class="bb-wa" id="bb-wa" target="_blank" rel="noopener" aria-label="Ask about this piece on WhatsApp" tabindex="-1"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.4.7 4.7 1.9 6.7L3 29l6.9-2.2c1.9 1 4 1.6 6.1 1.6 7 0 12.7-5.7 12.7-12.7S23 3 16 3zm0 23.2c-2 0-3.9-.5-5.5-1.5l-.4-.2-4.1 1.3 1.3-4-.3-.4c-1.1-1.7-1.7-3.7-1.7-5.7C5.3 9.8 10.1 5 16 5s10.7 4.8 10.7 10.6S21.9 26.2 16 26.2z"/></svg></a><button type="button" class="btn" id="bb-add" tabindex="-1">Add to bag</button></div>
+<script src="js/data.js?v=7396da8b"></script>
+<script src="js/app.js?v=30bbbde5"></script>
+<script src="js/fit.js?v=536eec90"></script>
+<script src="js/zoom.js?v=03f05cde"></script>
 <script>
 const q = new URLSearchParams(location.search);
 // Built pages (zuri-dress.html etc.) carry data-p; old product.html?p= links forward to them.
@@ -116,16 +120,17 @@ function draw() {
   [['dA', c.dA, P.capA], ['dB', c.dB, P.capB]].forEach(([k, d, cap]) => { if (k === 'dB' && P.motion) return; const el = $(k); el.style.aspectRatio = d[1]; el.querySelector('img').src = B(d[0]); el.querySelector('img').alt = cap; });
   $('capA').textContent = P.capA; $('capB').textContent = P.capB;
   if (P.motion && !$('dB').querySelector('video')) { const el = $('dB'); el.style.aspectRatio = '9 / 16'; el.innerHTML = `<video data-src="${P.motion}" poster="${P.motion.replace('.mp4', '.jpg')}" muted loop playsinline preload="none" aria-label="${P.name} in motion" style="width:100%;height:100%;object-fit:cover"></video>`; $('capB').textContent = 'In motion'; XP.lazyVideos(); }
-  $('ask').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hello Xhayor Piece, I have a question about the ' + P.name + ' in ' + c.label + '.');
+  $('bb-n').textContent = P.name; $('bb-s').textContent = P.price + ' · ' + c.label + (size ? ' · UK ' + size : '');
+  $('ask').href = $('bb-wa').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hello Xhayor Piece, I have a question about the ' + P.name + ' in ' + c.label + '.');
 }
 $('swatches').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { cid = b.dataset.c; img = 0; history.replaceState(null, '', PURL(pid, cid)); draw(); window.fitRoom && fitRoom.setColour(cid); } });
 $('thumbs').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) { img = +b.dataset.i; $('main').classList.remove('zoomed'); draw(); } });
-const canHover = matchMedia('(hover:hover)').matches;
-if (!canHover) $('main').style.cursor = 'default';
-$('main').addEventListener('click', () => { if (canHover) $('main').classList.toggle('zoomed'); });
-$('main').addEventListener('mousemove', e => { const r = $('main').getBoundingClientRect(); $('main-img').style.transformOrigin = ((e.clientX - r.left) / r.width * 100) + '% ' + ((e.clientY - r.top) / r.height * 100) + '%'; });
-$('main').addEventListener('mouseleave', () => $('main').classList.remove('zoomed'));
-$('sizes').addEventListener('click', e => { const b = e.target.closest('[data-z]'); if (!b) return; size = +b.dataset.z; $('sizes').querySelectorAll('.sz').forEach(x => x.setAttribute('aria-pressed', x === b)); window.fitRoom && fitRoom.setTry(size); $('sname').textContent = 'UK ' + size; $('need').style.visibility = 'hidden'; });
+$('main').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('main').click(); } });
+
+$('main').addEventListener('click', () => { const c = col(); XPZoom.open(c.imgs.map(([id, l]) => ({ src: B(id), label: P.name + ' · ' + l })).concat([[c.dA[0], P.capA], [c.dB[0], P.capB]].map(([id, l]) => ({ src: B(id), label: l }))), img); });
+
+
+$('sizes').addEventListener('click', e => { const b = e.target.closest('[data-z]'); if (!b) return; size = +b.dataset.z; $('sizes').querySelectorAll('.sz').forEach(x => x.setAttribute('aria-pressed', x === b)); window.fitRoom && fitRoom.setTry(size); $('sname').textContent = 'UK ' + size; $('need').style.visibility = 'hidden'; draw(); });
 $('add').addEventListener('click', () => { if (!size) { $('need').style.visibility = 'visible'; return; } XP.addToBag(pid, cid, size); $('add').textContent = 'Added to bag'; setTimeout(() => ($('add').textContent = 'Add to bag'), 1600); });
 const others = CARDS.filter(c => c[0] !== pid).filter((c, i, a) => a.findIndex(x => x[0] === c[0]) === i).concat(CARDS.filter(c => c[0] === pid && c[1] !== cid)).slice(0, 4);
 $('more').innerHTML = others.map((c, i) => XP.card(c[0], c[1], { delay: i * .08 })).join('');
@@ -133,7 +138,12 @@ const i = ORDER.indexOf(pid), pv = ORDER[(i + 3) % 4], nx = ORDER[(i + 1) % 4];
 $('prev').href = PURL(pv); $('prev').textContent = '← ' + PRODUCTS[pv].name;
 $('next').href = PURL(nx); $('next').textContent = PRODUCTS[nx].name + ' →';
 draw(); XP.observe();
-window.fitRoom = XPFit.mount(document.getElementById('fitroom'), { piece: pid, colour: cid, onColour: (c) => { if (c !== cid) { cid = c; img = 0; history.replaceState(null, '', PURL(pid, cid) + '#fit'); draw(); } }, onChoose: (z, c) => { if (c && c !== cid) { cid = c; img = 0; history.replaceState(null, '', PURL(pid, cid)); draw(); } const b = $('sizes').querySelector(`[data-z="${z}"]`); if (b) b.click(); document.querySelector('.pd').scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+// pinned Add to bag bar on phones: shows once the main button has scrolled away, hides near the footer
+{ const bar = $('buybar'); let seen = true, foot = false; const set = () => { const on = !seen && !foot; bar.classList.toggle('on', on); bar.setAttribute('aria-hidden', !on); bar.querySelectorAll('a,button').forEach((x) => (x.tabIndex = on ? 0 : -1)); };
+  if ('IntersectionObserver' in window) { new IntersectionObserver((e) => { seen = e[0].isIntersecting || e[0].boundingClientRect.top > 0; set(); }).observe($('add')); new IntersectionObserver((e) => { foot = e[0].isIntersecting; set(); }).observe(document.querySelector('.ftr') || document.body.lastElementChild); }
+  $('bb-add').onclick = () => { if (!size) { $('need').style.visibility = 'visible'; $('sizes').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; } $('add').click(); }; }
+{ const h = XP.reviews(pid); if (h) { $('rv').innerHTML = h; $('reviews').hidden = false; XP.observe(); } const dv = XP.delivery(); if (dv) { const d = document.getElementById('dlv'); d.querySelector('.body').innerHTML = dv; d.hidden = false; } }
+window.fitRoom = XPFit.mount(document.getElementById('fitroom'), { closeups: false, piece: pid, colour: cid, onColour: (c) => { if (c !== cid) { cid = c; img = 0; history.replaceState(null, '', PURL(pid, cid) + '#fit'); draw(); } }, onChoose: (z, c) => { if (c && c !== cid) { cid = c; img = 0; history.replaceState(null, '', PURL(pid, cid)); draw(); } const b = $('sizes').querySelector(`[data-z="${z}"]`); if (b) b.click(); document.querySelector('.pd').scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
 </script>
 </body>
 </html>

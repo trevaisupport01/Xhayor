@@ -36,10 +36,10 @@
   const footer = `<footer class="ftr" id="contact-footer"><div class="wrap">
     <div class="cols">
       <div class="news">
-        <span class="label k">Join the list</span>
+        <span class="label k">Join the list · Coming soon</span>
         <p class="lead" style="font-size:clamp(28px,2.6vw,36px);margin:0">Be the first to see <em>new pieces</em>, discounts and updates.</p>
-        <form onsubmit="event.preventDefault();XP.toast('Thank you — you are on the list');this.reset()"><label for="xp-email" class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Email address</label>
-          <input id="xp-email" type="email" required placeholder="Your email address"><button class="label" type="submit">Subscribe</button></form>
+        <!-- mailing list form goes back here once there is an email service; until then say so honestly -->
+        <p style="margin:0;color:#C9C0B6;line-height:1.7">Our mailing list opens soon. Until then, see new pieces first on <a class="u" href="https://www.instagram.com/xhayorpiece/" target="_blank" rel="noopener">Instagram</a> or ask us on <a class="u" href="https://wa.me/${WHATSAPP}" target="_blank" rel="noopener">WhatsApp</a>.</p>
       </div>
       <div class="links">
         <div><span class="label k" style="margin-bottom:6px">Shop</span>${ORDER.map((k) => `<a class="g" href="${PURL(k)}">${PRODUCTS[k].name}</a>`).join('')}<a class="g" href="shop.html">Shop all</a></div>
@@ -147,8 +147,16 @@
   const vio = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; const v = e.target; vio.unobserve(v); loadV(v); }), { rootMargin: '300px 0px' }) : null;
   function lazyVideos() { if (saveData) return; $$('video[data-src], video[data-base]').forEach((v) => { if (v.dataset.lv) return; v.dataset.lv = 1; vio ? vio.observe(v) : loadV(v); }); }
   lazyVideos();
+  // photos fade in gently as they arrive instead of popping in
+  const loaded = (im) => im.classList.add('ld');
+  document.addEventListener('load', (e) => { if (e.target.tagName === 'IMG') loaded(e.target); }, true);
+  document.addEventListener('error', (e) => { if (e.target.tagName === 'IMG') loaded(e.target); }, true);
+  $$('img').forEach((im) => { if (im.complete) loaded(im); });
   // Floating WhatsApp button on every page
   document.body.insertAdjacentHTML('beforeend', `<a class="wa-fab" href="https://wa.me/${WHATSAPP}" target="_blank" rel="noopener" aria-label="Chat with Xhayor Piece on WhatsApp"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.4.7 4.7 1.9 6.7L3 29l6.9-2.2c1.9 1 4 1.6 6.1 1.6 7 0 12.7-5.7 12.7-12.7S23 3 16 3zm0 23.2c-2 0-3.9-.5-5.5-1.5l-.4-.2-4.1 1.3 1.3-4-.3-.4c-1.1-1.7-1.7-3.7-1.7-5.7C5.3 9.8 10.1 5 16 5s10.7 4.8 10.7 10.6S21.9 26.2 16 26.2zm5.9-8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.8 5 .8.4 1.4.6 1.9.7.8.3 1.6.2 2.2.1.7-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.7-.4z"/></svg></a>`);
+  // on phones the WhatsApp button appears once you scroll past the first screen, so it never covers the opening view
+  const fab = () => document.body.classList.toggle('fab-on', scrollY > innerHeight * 0.6);
+  addEventListener('scroll', fab, { passive: true }); fab();
   // soft page transition between pages of the site
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank') return;
@@ -158,7 +166,24 @@
   });
   window.addEventListener('pageshow', (e) => { if (e.persisted) document.body.classList.remove('xp-leaving'); });
 
+  /* reviews and delivery: shown only when there is real information in data.js */
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function reviews(pid) {
+    const list = (typeof REVIEWS !== 'undefined' ? REVIEWS : []).filter((r) => !pid || !r.piece || r.piece === pid);
+    if (!list.length) return '';
+    const avg = list.reduce((s, r) => s + (r.stars || 5), 0) / list.length;
+    const stars = (n) => '<span class="rv-stars" aria-label="' + n + ' out of 5">' + '★'.repeat(Math.round(n)) + '<i>' + '★'.repeat(5 - Math.round(n)) + '</i></span>';
+    return '<div class="rv"><div class="rv-h"><span class="label muted">Reviews</span><h2 class="h-lg">Worn &amp; <em>loved</em></h2><p class="muted">' + stars(avg) + ' ' + avg.toFixed(1) + ' from ' + list.length + ' review' + (list.length > 1 ? 's' : '') + '</p></div><div class="rv-list">' +
+      list.map((r) => '<figure class="rv-card r">' + stars(r.stars || 5) + '<blockquote>' + esc(r.text) + '</blockquote><figcaption><span><b>' + esc(r.name) + '</b>' + (r.city ? ' · ' + esc(r.city) : '') + '</span>' + (r.piece && PRODUCTS[r.piece] ? '<span class="muted">' + PRODUCTS[r.piece].name + (r.size ? ' · UK ' + esc(r.size) : '') + '</span>' : '') + '</figcaption></figure>').join('') + '</div></div>';
+  }
+  function delivery() {
+    const D = typeof DELIVERY !== 'undefined' ? DELIVERY : {};
+    const rows = [['Where we deliver', D.where], ['How long it takes', D.time], ['Delivery fee', D.cost], ['Returns &amp; exchanges', D.returns]].filter((x) => x[1]);
+    return rows.map(([k, v]) => '<p><b>' + k + '.</b> ' + esc(v) + '</p>').join('');
+  }
+
   window.XP = {
+    reviews, delivery,
     observe, toast, open, guideTable, lazyVideos, bestVideo, saveData,
     addToBag(p, c, size) { const b = readBag(); b.push({ p, c, size }); writeBag(b); renderBag(); toast('Added to your bag'); setTimeout(() => open('bag'), 350); },
     card(pid, cid, opts) {

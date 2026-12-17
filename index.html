@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=36871b11">
+<link rel="stylesheet" href="css/site.css?v=1752b682">
 </head>
 <body data-page="home">
 
@@ -34,9 +34,9 @@
   <div class="hero-v"><video id="hero-video" class="media-in" autoplay muted loop playsinline preload="auto" aria-label="Model changing between the cream, red and navy Sia Sets beside a clothing rail"></video></div>
   <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,10,9,.6) 0%,rgba(14,10,9,0) 24%,rgba(14,10,9,0) 42%,rgba(14,10,9,.82) 100%)"></div>
   <div style="position:absolute;left:0;right:0;bottom:0;padding:0 var(--pad) clamp(44px,7vh,80px)" class="center">
-    <span class="label" style="color:rgba(255,255,255,.85);animation:xp-fade 1.4s .2s both;margin-bottom:22px">The new collection</span>
-    <h1 class="h-xl"><span class="line"><span style="animation-delay:.3s">Embroidered <em>with love</em></span></span></h1>
-    <div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:28px;margin-top:28px;animation:xp-fade 1.4s .9s both">
+    <span class="label" style="color:rgba(255,255,255,.85);animation:xp-fade 1s 0s both;margin-bottom:22px">The new collection</span>
+    <h1 class="h-xl"><span class="line"><span style="animation-delay:.1s">Embroidered <em>with love</em></span></span></h1>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:28px;margin-top:28px;animation:xp-fade 1s .35s both">
       <a class="btn btn-light" href="shop.html">Discover the collection</a>
       <a class="label u" href="lookbook.html" style="color:#fff">View the lookbook</a>
     </div>
@@ -72,7 +72,7 @@
   </a>
   <a href="nomi-set.html" class="zoom" style="flex:1 1 480px;min-width:0;position:relative;min-height:clamp(560px,82vh,860px);color:#fff">
     <div class="mask" style="position:absolute;inset:0;overflow:hidden"><video data-src="a/nomi-motion.mp4" poster="a/nomi-motion.jpg" muted loop playsinline preload="none" aria-label="The Nomi Set in motion: sheer leopard sleeves, ruffled V-neck and royal-blue skirt" style="width:100%;height:100%;object-fit:cover"></video></div>
-    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)"></div>
+    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.72) 100%)"></div>
     <div class="r center" style="position:absolute;left:0;right:0;bottom:clamp(32px,5vw,60px);gap:14px"><span class="label">Leopard &amp; royal blue</span><span class="h-lg" style="font-family:var(--serif)">The Nomi <em>Set</em></span><span class="label u">Discover</span></div>
   </a>
 </section>
@@ -89,6 +89,7 @@
   <style>@media (max-width:760px){.lb-teaser{grid-template-columns:1fr 1fr !important}.lb-teaser a:first-child{grid-column:1/-1}.lb-teaser a{margin-top:0 !important}}</style>
 </div></section>
 
+<section class="section" id="home-reviews" hidden><div class="wrap" id="hrv"></div></section>
 <section class="trust" aria-label="How to order"><div class="wrap"><div class="row">
 <a class="r" href="shop.html"><span class="label muted">01 · Choose</span><span class="t">Pick your <em>piece</em></span><span class="muted" style="font-size:13px">Every piece in UK sizes 6 to 18</span></a>
 <a class="r" href="size-guide.html#fit" style="transition-delay:.12s"><span class="label muted">02 · Fit</span><span class="t">Find your <em>size</em></span><span class="muted" style="font-size:13px">Try the fitting room or size guide</span></a>
@@ -96,8 +97,8 @@
 </div></div></section>
 </main>
 <div id="site-footer"></div>
-<script src="js/data.js?v=c99704b9"></script>
-<script src="js/app.js?v=04a1cd28"></script>
+<script src="js/data.js?v=7396da8b"></script>
+<script src="js/app.js?v=30bbbde5"></script>
 <script>
 (function heroVideo() {
   const v = document.getElementById('hero-video'); if (!v) return;
@@ -128,6 +129,7 @@ window.addEventListener('resize', measure);
 document.getElementById('rail-prev').onclick = () => rail.scrollBy({ left: -rail.clientWidth * .8, behavior: 'smooth' });
 document.getElementById('rail-next').onclick = () => rail.scrollBy({ left: rail.clientWidth * .8, behavior: 'smooth' });
 draw();
+{ const h = XP.reviews(); if (h) { document.getElementById('hrv').innerHTML = h; document.getElementById('home-reviews').hidden = false; } }
 XP.observe();
 </script>
 </body>

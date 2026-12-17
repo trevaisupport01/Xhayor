@@ -99,10 +99,10 @@ fs.writeFileSync(path.join(ROOT, 'product.html'), tpl.replace(/<!-- seo:start[\s
 // a new page with an old cached script.
 const crypto = require('crypto');
 const stamp = {};
-for (const a of ['css/site.css', 'js/data.js', 'js/app.js', 'js/fit.js']) stamp[a] = crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, a))).digest('hex').slice(0, 8);
+for (const a of ['css/site.css', 'js/data.js', 'js/app.js', 'js/fit.js', 'js/zoom.js']) stamp[a] = crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, a))).digest('hex').slice(0, 8);
 for (const f of fs.readdirSync(ROOT).filter((n) => n.endsWith('.html'))) {
   const p = path.join(ROOT, f), before = fs.readFileSync(p, 'utf8');
-  const after = before.replace(/(["\/])(css\/site\.css|js\/data\.js|js\/app\.js|js\/fit\.js)(\?v=[0-9a-f]+)?"/g, (m, q, a) => `${q}${a}?v=${stamp[a]}"`);
+  const after = before.replace(/(["\/])(css\/site\.css|js\/data\.js|js\/app\.js|js\/fit\.js|js\/zoom\.js)(\?v=[0-9a-f]+)?"/g, (m, q, a) => `${q}${a}?v=${stamp[a]}"`);
   if (after !== before) fs.writeFileSync(p, after);
 }
 

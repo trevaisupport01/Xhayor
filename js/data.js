@@ -61,6 +61,19 @@ PRODUCTS.nomi = {
 };
 const SIZES = [6, 8, 10, 12, 14, 16, 18];
 const WHATSAPP = '2349076667371';
+
+/* Real customer reviews only, added with the customer's permission. Each one:
+   { name: 'Amaka O.', city: 'Abuja', piece: 'zuri', size: 12, stars: 5, text: 'The collar sits beautifully...' }
+   piece is one of zuri, sia, solan, nomi (or leave it out for a general review). Nothing shows until there is at least one. */
+const REVIEWS = [];
+
+/* Delivery and returns, in your own words. Leave a line empty ('') to hide it. */
+const DELIVERY = {
+  where: '',   // e.g. 'We deliver across Nigeria, and abroad on request.'
+  time: '',    // e.g. 'Abuja: 1 to 2 working days. Other states: 3 to 5 working days.'
+  cost: '',    // e.g. 'Delivery fee is confirmed with your order on WhatsApp.'
+  returns: ''  // e.g. 'Exchanges within 7 days if the piece is unworn and tagged.'
+};
 const GUIDE = [
   ['6', '31–32" (79–81 cm)', '24–25" (61–64 cm)', '34–35" (86–89 cm)'],
   ['8', '33–34" (84–86 cm)', '26–27" (66–69 cm)', '36–37" (91–94 cm)'],
