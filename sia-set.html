@@ -22,7 +22,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ClothingStore","@id":"https://xhayor.vercel.app/#store","name":"Xhayor Piece","url":"https://xhayor.vercel.app/","logo":"https://xhayor.vercel.app/a/0250b71352e9ce602aa19813cee1fb94.png","image":"https://xhayor.vercel.app/a/be1248035a5889f9a1ebb203a18e7fbd.jpg","description":"Statement sets from Abuja, embroidered with love. UK sizes 6 to 18. Order on WhatsApp.","telephone":"+2349076667371","priceRange":"₦65,000 – ₦125,000","address":{"@type":"PostalAddress","addressLocality":"Abuja","addressRegion":"FCT","addressCountry":"NG"},"sameAs":["https://www.instagram.com/xhayorpiece/"]},{"@type":"Product","name":"Sia Set","description":"A two-piece in fringed, textured weave. A braided rope halter crosses at the throat, the top falls into an asymmetric handkerchief hem that trails to one side, and wide-leg trousers in the same colour finish the set.","brand":{"@type":"Brand","name":"Xhayor Piece"},"url":"https://xhayor.vercel.app/sia-set.html","image":["https://xhayor.vercel.app/a/67205af6b55a7accb1acec506bb24118.jpg","https://xhayor.vercel.app/a/0b3c6c52117922fcb611fa90892b96cb.jpg","https://xhayor.vercel.app/a/8db7871a93d708f1d375d408348db807.jpg","https://xhayor.vercel.app/a/3b525541172f4fbfa38d55efbb2631c1.jpg","https://xhayor.vercel.app/a/8476555cfad8d8f6cfe307a68c31068d.jpg","https://xhayor.vercel.app/a/b20b285f2a60c6ecc744bbd3f393abda.jpg"],"size":["UK 6","UK 8","UK 10","UK 12","UK 14","UK 16","UK 18"],"color":"Red, Navy, Cream","offers":[{"@type":"Offer","url":"https://xhayor.vercel.app/sia-set.html?c=red","priceCurrency":"NGN","price":65000,"availability":"https://schema.org/InStock","itemCondition":"https://schema.org/NewCondition","seller":{"@id":"https://xhayor.vercel.app/#store"}},{"@type":"Offer","url":"https://xhayor.vercel.app/sia-set.html?c=navy","priceCurrency":"NGN","price":65000,"availability":"https://schema.org/InStock","itemCondition":"https://schema.org/NewCondition","seller":{"@id":"https://xhayor.vercel.app/#store"}},{"@type":"Offer","url":"https://xhayor.vercel.app/sia-set.html?c=cream","priceCurrency":"NGN","price":65000,"availability":"https://schema.org/InStock","itemCondition":"https://schema.org/NewCondition","seller":{"@id":"https://xhayor.vercel.app/#store"}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xhayor.vercel.app/"},{"@type":"ListItem","position":2,"name":"Shop","item":"https://xhayor.vercel.app/shop.html"},{"@type":"ListItem","position":3,"name":"Sia Set","item":"https://xhayor.vercel.app/sia-set.html"}]}]}</script>
 <!-- seo:end -->
 <meta name="theme-color" content="#141210">
-<link rel="icon" type="image/png" href="a/43330b9f32b5fc83d3feb842ec685f4d.png">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=3"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -90,7 +90,7 @@
 </main>
 <div id="site-footer"></div>
 <div class="buybar" id="buybar" aria-hidden="true"><div class="bb-t"><b id="bb-n"></b><span id="bb-s"></span></div><a class="bb-wa" id="bb-wa" target="_blank" rel="noopener" aria-label="Ask about this piece on WhatsApp" tabindex="-1"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.4.7 4.7 1.9 6.7L3 29l6.9-2.2c1.9 1 4 1.6 6.1 1.6 7 0 12.7-5.7 12.7-12.7S23 3 16 3zm0 23.2c-2 0-3.9-.5-5.5-1.5l-.4-.2-4.1 1.3 1.3-4-.3-.4c-1.1-1.7-1.7-3.7-1.7-5.7C5.3 9.8 10.1 5 16 5s10.7 4.8 10.7 10.6S21.9 26.2 16 26.2z"/></svg></a><button type="button" class="btn" id="bb-add" tabindex="-1">Add to bag</button></div>
-<script src="js/data.js?v=7396da8b"></script>
+<script src="js/data.js?v=5278679f"></script>
 <script src="js/app.js?v=30bbbde5"></script>
 <script src="js/fit.js?v=536eec90"></script>
 <script src="js/zoom.js?v=03f05cde"></script>
@@ -117,9 +117,11 @@ function draw() {
   m.alt = P.name + ' in ' + c.label.toLowerCase() + ' — ' + c.imgs[img][1];
   if (m.getAttribute('src') !== src) { m.style.opacity = 0; clearTimeout(draw.t); draw.t = setTimeout(() => { m.onload = m.onerror = () => (m.style.opacity = 1); m.src = src; if (m.complete) m.style.opacity = 1; }, 180); }
   $('dlabel').textContent = P.name + ' · ' + c.label;
-  [['dA', c.dA, P.capA], ['dB', c.dB, P.capB]].forEach(([k, d, cap]) => { if (k === 'dB' && P.motion) return; const el = $(k); el.style.aspectRatio = d[1]; el.querySelector('img').src = B(d[0]); el.querySelector('img').alt = cap; });
-  $('capA').textContent = P.capA; $('capB').textContent = P.capB;
-  if (P.motion && !$('dB').querySelector('video')) { const el = $('dB'); el.style.aspectRatio = '9 / 16'; el.innerHTML = `<video data-src="${P.motion}" poster="${P.motion.replace('.mp4', '.jpg')}" muted loop playsinline preload="none" aria-label="${P.name} in motion" style="width:100%;height:100%;object-fit:cover"></video>`; $('capB').textContent = 'In motion'; XP.lazyVideos(); }
+  // a piece's video only shows with the colour it was filmed in
+  const mv = P.motion && (!P.motionFor || P.motionFor === cid);
+  [['dA', c.dA, P.capA], ['dB', c.dB, P.capB]].forEach(([k, d, cap]) => { if (k === 'dB' && mv) return; const el = $(k); if (!el.querySelector('img')) el.innerHTML = '<img alt="" style="width:100%;height:100%;object-fit:cover">'; el.style.aspectRatio = d[1]; el.querySelector('img').src = B(d[0]); el.querySelector('img').alt = cap; });
+  $('capA').textContent = P.capA; $('capB').textContent = mv ? 'In motion' : P.capB;
+  if (mv && !$('dB').querySelector('video')) { const el = $('dB'); el.style.aspectRatio = '9 / 16'; el.innerHTML = `<video data-src="${P.motion}" poster="${P.poster || P.motion.replace('.mp4', '.jpg')}" muted loop playsinline preload="none" aria-label="${P.name} in motion" style="width:100%;height:100%;object-fit:cover"></video>`; $('capB').textContent = 'In motion'; XP.lazyVideos(); }
   $('bb-n').textContent = P.name; $('bb-s').textContent = P.price + ' · ' + c.label + (size ? ' · UK ' + size : '');
   $('ask').href = $('bb-wa').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hello Xhayor Piece, I have a question about the ' + P.name + ' in ' + c.label + '.');
 }

@@ -102,6 +102,9 @@ const STEPS = [
 ];
 
 PRODUCTS.nomi.motion = 'a/nomi-motion.mp4';
+PRODUCTS.solan.motion = 'a/solan-motion.mp4'; PRODUCTS.solan.motionFor = 'black'; // the video shows the black polka dot
+PRODUCTS.zuri.motion = 'a/zuri-motion.mp4'; PRODUCTS.zuri.motionFor = 'black'; // the video shows the black dress
+PRODUCTS.sia.motion = 'a/hero-port-v2-h264.mp4'; PRODUCTS.sia.poster = 'a/hero-port-v2.jpg';
 const ORDER = ['zuri', 'sia', 'solan', 'nomi'];
 // Each piece has its own page (built by tools/build.js), e.g. zuri-dress.html
 const SLUG = { zuri: 'zuri-dress', sia: 'sia-set', solan: 'solan-set', nomi: 'nomi-set' };
